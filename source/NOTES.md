@@ -6,3 +6,8 @@ Format: `sentence with {hidden word}|English|meaning|word type|optional wrong ch
 - `pack.py`: adds romanization and writes the site's JSON files
 
 The scripts expect the voice and recognition models from the sherpa-onnx releases, and their paths are set in `common.py`.
+
+Later steps, used for the current audio:
+
+- `recorder-template.html`: the page that records with Google voices. Fill in its `/*DECK*/` marker with the sentences to record.
+- `gchk.py`: checks the recorded files. `gpack.py`: trims them and writes the packs.

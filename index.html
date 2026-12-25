@@ -74,7 +74,14 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 #lang2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px;margin-top:14px}#lang2 h3{margin:0 0 6px;font-size:19px;font-weight:600}.lr{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;min-height:28px}.lr div{height:12px;border-radius:4px;background:var(--line);overflow:hidden}.lr i{display:block;height:100%;background:var(--link)}.lr b{text-align:right;font-weight:600}#lang2 p{color:var(--mut);margin-top:6px}</style>
 <section id="prog" class="w" hidden><h2 id="ph">Sentences per day</h2><div id="days" role="img"></div><div id="dax"><span id="d0"></span><span>Today</span></div>
 <h2>Word mastery</h2><div id="lang2"></div>
-<div id="mvw" hidden><h2>Move or back up your progress</h2><p style="color:var(--mut);margin-top:6px;max-width:65ch">Progress is kept in this browser. Save a file now and then as a backup, or load it on another device to combine the two.</p><div id="mv"><button class="g" id="out">Save progress to a file</button><button class="g" id="inb">Load progress from a file</button><input type="file" id="inf" accept=".json,application/json" hidden aria-label="Progress file"><span id="mvm" role="status"></span></div></div></section>
+<div id="mvw" hidden><style>#mvw p,#mvw ol{color:var(--mut);max-width:65ch;margin:6px 0 0}#mvw ol{padding-left:20px}#mvw a{color:var(--link)}#syf,#syo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:14px}#syf label{flex:1 1 240px;font-size:14px;color:var(--mut)}#syf input{color:var(--ink);font-size:16px;margin-top:4px}#qr{background:#fff;padding:14px;width:240px;border-radius:8px;margin-top:14px}#qr svg{display:block;width:100%;height:auto}#syo .g{color:var(--ink)}</style>
+<h2>Sync your devices</h2><div id="syoff"><p>Link each device once and your progress stays the same everywhere. It is stored in a secret gist in your own GitHub account.</p>
+<ol id="sys"><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&description=Cloze%20sync" target="_blank" rel="noopener">GitHub's token page</a>. The gist box is already checked, so leave the rest unchecked.</li><li>Choose an expiration date. When it passes, you link again with a new token.</li><li>Click Generate token, copy it, and paste it here.</li></ol>
+<div id="syf"><label>GitHub token<input id="syt" type="password" autocomplete="off" spellcheck="false"></label><button class="b" id="syc">Connect</button></div></div>
+<div id="syon" hidden><p>This device is linked. It syncs when you open the app, while you study, and at the end of each round.</p><div id="syo"><button class="g" id="syn">Sync now</button><button class="g" id="sya">Link another device</button><button class="g" id="syx">Unlink this device</button></div>
+<div id="syl" hidden><p>Scan this with your phone's camera, then press Connect. The code gives access to your gists, so don't share it or post a screenshot.</p><div id="qr"></div><p>Using an icon on an iPhone home screen? It keeps its own storage, so open it, go to Progress, and paste the token there.</p><button class="g" id="syp" style="margin-top:10px">Copy token</button></div></div>
+<p class="msg" id="sym" role="status"></p>
+<h2>Back up to a file</h2><p>Save a copy of your progress, or load one and combine it with what is here.</p><div id="mv"><button class="g" id="out">Save progress to a file</button><button class="g" id="inb">Load progress from a file</button><input type="file" id="inf" accept=".json,application/json" hidden aria-label="Progress file"><span id="mvm" role="status"></span></div></div></section>
 
 <section id="add" class="w" hidden>
 <section id="gen" hidden><h2>Get ten new sentences</h2><p>Claude writes them for your level on any subject. This uses your Claude plan's normal usage. They are read by your device's own voice.</p>
@@ -89,15 +96,19 @@ const $=i=>document.getElementById(i),R=document.documentElement,esc=s=>String(s
 const NAME={th:'Thai',ko:'Korean'},GAP=[0,1,7,30,120],MY='My sentences',SPK=$('say').querySelector('svg').outerHTML;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // ---- saved state: progress per card, points per day, own sentences, settings
-let S={p:{},days:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
-const merge=(o={})=>{for(const k in o.p||{})if(!S.p[k]||o.p[k].t>S.p[k].t)S.p[k]=o.p[k];
+let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
+// answers are counted per device, so two devices used on one day add up
+let DEV='';try{DEV=localStorage.getItem('cloze-dev')||'';if(!DEV)localStorage.setItem('cloze-dev',DEV=Math.random().toString(36).slice(2,8))}catch{DEV='tmp'}
+const tot=d=>(S.days[d]||0)+Object.values(S.dv).reduce((a,v)=>a+(v[d]||0),0);
+const merge=(o={},boot)=>{for(const x in o.dv||{}){const v=S.dv[x]??={};for(const k in o.dv[x])v[k]=Math.max(v[k]||0,o.dv[x][k])}
+ for(const k in o.p||{})if(!S.p[k]||o.p[k].t>S.p[k].t)S.p[k]=o.p[k];
  for(const k in o.days||{})S.days[k]=Math.max(S.days[k]||0,o.days[k]);
  for(const k in o.own||{})if(!S.own[k]||(o.own[k].t0||0)>(S.own[k].t0||0))S.own[k]=o.own[k];
- if(o.set&&o.set.t>S.set.t)S.set={...S.set,...o.set}};
-try{merge(JSON.parse(localStorage.getItem('cloze1')||'{}'))}catch{}
+ if(o.set&&(boot||o.set.t>S.set.t))S.set={...S.set,...o.set,l:boot?o.set.l||'th':S.set.l}};
+try{merge(JSON.parse(localStorage.getItem('cloze1')||'{}'),1)}catch{}
 let db=null,base='',ready=false,dirty=new Set(),timer=0,busy=false;
-const save=(...what)=>{try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}what.forEach(w=>dirty.add(w));clearTimeout(timer);timer=setTimeout(flush,1200)};
-const pack=w=>w.startsWith('own-')?{own:S.own[w.slice(4)]}:w=='days'?{days:S.days}:w=='set'?{set:S.set}:{p:Object.fromEntries(Object.entries(S.p).filter(([k])=>k.startsWith(w.slice(2))))};
+const save=(...what)=>{try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}what.forEach(w=>dirty.add(w));clearTimeout(timer);timer=setTimeout(flush,1200);later()};
+const pack=w=>w.startsWith('own-')?{own:S.own[w.slice(4)]}:w=='days'?{days:S.days,dv:S.dv}:w=='set'?{set:S.set}:{p:Object.fromEntries(Object.entries(S.p).filter(([k])=>k.startsWith(w.slice(2))))};
 async function flush(){if(!ready||busy||!dirty.size)return;busy=true;const w=[...dirty][0];dirty.delete(w);let ok=true;
  try{await db.doc(base+'/'+w).set(JSON.parse(JSON.stringify(pack(w))))}catch{ok=false;dirty.add(w)}busy=false;clearTimeout(timer);if(dirty.size)timer=setTimeout(flush,ok?50:15000)}
 (async()=>{try{const use=window.claude?.use;if(!use)return;
@@ -111,7 +122,7 @@ async function flush(){if(!ready||busy||!dirty.size)return;busy=true;const w=[..
 let ask=null,view='play',deck={},au={},cur=null,ses=null,tok=0;
 const L=()=>S.set.l,cards=()=>[...(deck[L()]||[]),...Object.values(S.own).filter(c=>c.l==L()&&!c.del)];
 const load=async l=>{if(!deck[l]){const r=await fetch(l+'.json');if(!r.ok)throw 0;deck[l]=(await r.json()).map(c=>({...c,l,id:l+'-'+c.id}))}};
-// recordings come in packs: pack 0 is th.mp3, pack 1 is th-1.mp3 and so on. Each loads when first needed.
+// recordings come in packs such as th-g1.mp3, named by each sentence's f. Each loads when first needed.
 const packOf=c=>c.l+(c.f?'-'+c.f:'');
 const audio=k=>au[k]??=(async()=>{const r=await fetch(k+'.mp3');if(!r.ok)throw 0;return new Uint8Array(await r.arrayBuffer())})().catch(()=>{au[k]=null;return null});
 const player=new Audio();let url='',ps=0;
@@ -161,11 +172,11 @@ function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\
 function answer(i){if(!cur||cur.a!=null||i>=cur.o.length)return;const {c,o}=cur,ok=o[i]==c.w,s=ses;cur.a=i;cur.first=!s.again.has(c.id);
  const p={k:0,n:0,r:0,...S.p[c.id]};
  if(cur.first){p.n++;if(ok){p.r++;const early=s.extra&&p.d>day();if(!early)p.k=Math.min(4,p.k+1);s.right++;s.pts+=p.k*10;p.d=early?p.d:day(GAP[p.k])}else{p.k=0;p.d=day(1);s.miss.push(c)}p.t=Date.now();S.p[c.id]=p;
-  S.days[day()]=(S.days[day()]||0)+1;save('p-'+c.l,'days')}
+  const v=S.dv[DEV]??={};v[day()]=(v[day()]||0)+1;save('p-'+c.l,'days')}
  if(ok)s.done++;else{s.again.add(c.id);s.q.push(c)}
  draw();stats();play(c)}
 function next(){if(!cur||cur.a==null)return;ses.i++;show()}
-function finish(){cur=null;$('bar').firstChild.style.width='100%';$('stage').querySelector('.w').hidden=true;$('q').hidden=true;$('sum').hidden=false;const s=ses,n=cards().filter(due).length;
+function finish(){sync();cur=null;$('bar').firstChild.style.width='100%';$('stage').querySelector('.w').hidden=true;$('q').hidden=true;$('sum').hidden=false;const s=ses,n=cards().filter(due).length;
  $('sum').innerHTML=`<h2>${s.right} of ${s.total} right the first time</h2><p>${s.pts} points. ${n?n+' more due for review today.':'No reviews left today.'}</p><button class="b" id="more">Start next round</button>${s.miss.length?'<h2 style="margin-top:32px">Words to look at again</h2>'+s.miss.map(row).join(''):''}`;
  $('more').onclick=start;$('more').focus({preventScroll:true})}
 // ---- word list
@@ -173,7 +184,7 @@ const row=c=>`<div class="row"><button data-p="${esc(c.id)}" aria-label="Play se
 function words(){const q=$('find').value.trim().toLowerCase(),f=$('wf').value,all=cards(),p=c=>S.p[c.id];
  const r=all.filter(c=>(!q||[c.w,c.g,c.s.replace(/[{}]/g,''),c.en,c.wr].join(' ').toLowerCase().includes(q))&&(!f||f=='due'&&due(c)||f=='new'&&!p(c)||f=='miss'&&p(c)&&p(c).n-p(c).r>1||f=='done'&&lev(c)==4));
  $('wh').textContent=`${all.filter(p).length} of ${all.length} ${NAME[L()]} words started`;$('list').innerHTML=r.slice(0,lim).map(row).join('')+(r.length>lim?`<button class="g" id="mr" style="margin-top:16px">Show ${Math.min(100,r.length-lim)} more</button>`:'')||'<p style="padding-block:20px">Nothing matches yet.</p>'}
-async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(d=>S.days[d]||0),mx=Math.max(g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
+async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(tot),mx=Math.max(g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
  $('ph').textContent=n?`${sum} sentences over ${n} study ${n==1?'day':'days'}, last 30 days`:'No study days yet';$('days').setAttribute('aria-label',$('ph').textContent);
  $('days').innerHTML=v.map((x,i)=>`<i class="${x>=g?'':'lo'}" style="height:${x?Math.max(3,x/mx*100):0}%" title="${ds[i]}: ${x}"></i>`).join('');$('d0').textContent=new Date(ds[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
  try{await Promise.all(['th','ko'].map(load))}catch{return}
@@ -198,7 +209,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const l=L(),t=$('gt').value.trim()
   $('gm').textContent=`Added ${n} sentences. Pick the topic "${MY}" in Practice to start with them.`;$('gt').value='';mine();topics()
  }catch(x){$('gm').textContent=x?.code=='rate_limited'?'Claude is at its usage limit right now. Try again later.':x?.code=='not_granted'?'Claude needs your permission on this page to write sentences.':'That did not work. Try again.'}$('gb').disabled=false};
 // ---- controls
-function stats(){const g=+S.set.goal,t=S.days[day()]||0;$('today').textContent=t;$('goalv').textContent=g;let n=t?1:0,o=-1;while(S.days[day(o)]){n++;o--}$('streak').textContent=n}
+function stats(){const g=+S.set.goal,t=tot(day());$('today').textContent=t;$('goalv').textContent=g;let n=t?1:0,o=-1;while(tot(day(o))){n++;o--}$('streak').textContent=n}
 function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(!t.includes(S.set[k]))S.set[k]='';$('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
 function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
 const setv=(k,v)=>{S.set[k]=v;S.set.t=Date.now();save('set')};
@@ -223,10 +234,41 @@ if(!window.claude?.use)$('mvw').hidden=false;
 $('out').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cloze-progress-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('mvm').textContent='Saved. Open this page on your other device and load the file there.'};
 $('inb').onclick=()=>$('inf').click();
 $('inf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.p!='object'||typeof o.days!='object')throw 0;const l=L();merge(o);S.set.l=l;save();controls();prog();start();$('mvm').textContent='Progress loaded and combined with this device.'}catch{$('mvm').textContent='That is not a progress file from this app.'}};
+// ---- sync through a secret gist in the owner's GitHub account
+const FN='cloze-progress.json';let Y=null,syT=0,syB=false,syR=false;try{Y=JSON.parse(localStorage.getItem('cloze-sync')||'null')}catch{}
+if(window.claude?.use)Y=null;
+const keepY=()=>{try{Y?localStorage.setItem('cloze-sync',JSON.stringify(Y)):localStorage.removeItem('cloze-sync')}catch{}$('syoff').hidden=!!Y;$('syon').hidden=!Y;if(!Y)$('syl').hidden=true};
+const sym=t=>$('sym').textContent=t,can=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+async function gh(path,method='GET',body){const b=body&&JSON.stringify(body);const r=await fetch('https://api.github.com'+path,{method,body:b,cache:'no-store',keepalive:!b||b.length<30000,headers:{Authorization:'Bearer '+Y.k,Accept:'application/vnd.github+json'}});if(!r.ok)throw{s:r.status};return r.json()}
+function later(){if(Y&&!syT)syT=setTimeout(sync,20000)}
+async function sync(){clearTimeout(syT);syT=0;if(!Y)return;if(syB){syR=true;return}syB=true;const mine=Y;
+ try{let g=null;if(Y.id)try{g=await gh('/gists/'+Y.id)}catch(e){if(e.s!=404)throw e;Y.id=''}
+  if(!g){let hit=[];for(let n=1;n<20;n++){const a=await gh('/gists?per_page=100&page='+n);hit.push(...a.filter(x=>x.files[FN]));if(a.length<100)break}
+   hit.sort((a,b)=>a.created_at<b.created_at?-1:1);g=hit[0]?await gh('/gists/'+hit[0].id):await gh('/gists','POST',{description:'Thai and Korean cloze progress',public:false,files:{[FN]:{content:JSON.stringify(S)}}});if(Y!=mine)return;Y.id=g.id;keepY()}
+  const f=g.files[FN];let o={};if(f){const t=f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content;o=JSON.parse(t)}
+  if(Y!=mine)return;const had=can(S);merge(o);const ch=can(S)!=had;
+  if(ch){try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}controls();if(ses&&!ses.i&&cur&&cur.a==null)start();if(view=='prog')prog();if(view=='words')words();if(view=='add')mine_()}
+  if(can(S)!=can(o))await gh('/gists/'+Y.id,'PATCH',{files:{[FN]:{content:JSON.stringify(S)}}});
+  sym('Synced at '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.')
+ }catch(e){if(Y!=mine)return;if(e?.s==401){Y=null;keepY();sym('GitHub did not accept this token. It may have expired. Make a new one and connect again.')}
+  else sym(e?.s==403||e?.s==404?'GitHub refused. Check that the token has the gist box checked, or wait a few minutes and try again.':e instanceof SyntaxError?'The synced file could not be read, so nothing was changed.':'Could not reach GitHub. Your progress is safe here and will sync later.')}
+ finally{syB=false;if(syR){syR=false;later()}}}
+const mine_=()=>mine();
+$('syc').onclick=async()=>{const k=$('syt').value.trim();if(!k)return sym('Paste your token first.');$('syt').value='';Y={k,id:''};keepY();sym('Connecting');await sync()};
+$('syn').onclick=()=>{sym('Syncing');sync()};
+$('syx').onclick=()=>{Y=null;keepY();sym('Unlinked. Your progress is still on this device.')};
+$('syp').onclick=()=>navigator.clipboard.writeText(Y.k).then(()=>sym('Token copied.'),()=>sym('Copying was blocked by the browser.'));
+$('sya').onclick=()=>{if(!$('syl').hidden)return $('syl').hidden=true;const go=()=>{const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'#sync='+Y.k);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('syl').hidden=false};
+ if(window.qrcode)go();else{const t=document.createElement('script');t.src='qrcode.js';t.onload=go;t.onerror=()=>sym('The code did not load. Try again.');document.head.append(t)}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'||syT)sync()});
+keepY();
+// a scanned link carries the token after #, which browsers never send to a server
+const lk=/^#sync=([\w-]+)$/.exec(location.hash);if(lk&&!window.claude?.use)history.replaceState(null,'',location.pathname);
 // ---- keep place across page updates
 const F=['as','aw','ag','ae','ad','gt','find'];const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({v:view,f:F.map(i=>$(i).value),k:ses&&ses.i+(cur?.a!=null?1:0)<ses.q.length?{ids:ses.q.map(c=>c.id),s:{i:ses.i+(cur?.a!=null?1:0),total:ses.total,done:ses.done,right:ses.right,pts:ses.pts,extra:ses.extra},again:[...ses.again],miss:ses.miss.map(c=>c.id)}:null}));
 const boot=(d={})=>{d=d||{};d.f?.forEach((v,i)=>{if(v)$(F[i]).value=v});tab(d.v||'play');setLang(L(),d.k)};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+if(lk&&!window.claude?.use&&!Y){tab('prog');$('syt').value=lk[1];sym('Press Connect to link this device.');$('mvw').scrollIntoView()}else sync();
 }
 </script></body></html>

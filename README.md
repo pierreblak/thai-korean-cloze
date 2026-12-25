@@ -8,17 +8,18 @@ Live site: https://pierreblak.github.io/thai-korean-cloze/
 
 - `index.html`: the whole app
 - `th.json`, `ko.json`: the sentences, one per line
-- `th.mp3`, `th-1.mp3`, `ko.mp3`, `ko-1.mp3` and so on: the recordings, in packs
+- `th-g1.mp3`, `ko-g1.mp3` and so on: the recordings, in packs
+- `qrcode.js`: draws the code for linking a phone (MIT license, Kazuhiko Arase)
 - `source/`: the sentence lists and the scripts that record and check the audio
 
-Study progress is stored in each visitor's browser. It is never sent to this repository.
+Study progress is stored in each visitor's browser and never sent to this repository. If a visitor turns on syncing, it is also kept in a secret gist in their own GitHub account.
 
 ## Adding sentences without losing progress
 
-Progress is tied to each sentence's `id`. Always add new sentences at the end, and never change or reuse an existing `id`. New recordings go in a new pack with the next number, set in the sentence's `f` field. The two numbers after each clip in `a` are its start and length in bytes.
+Progress is tied to each sentence's `id`. Always add new sentences at the end, and never change or reuse an existing `id`. New recordings go in a new pack with a new file name, set in the sentence's `f` field. The two numbers after each clip in `a` are its start and length in bytes.
 
 To retire a sentence, leave its `id` unused. Do not renumber the rest.
 
-## Audio credits
+## Audio
 
-Thai voice: Paradee, from PyThaiTTS (Apache 2.0). Korean voice: Supertonic 3 by Supertone.
+Recorded with Google Cloud Text-to-Speech, Chirp 3 HD: Charon for Thai, Orus for Korean, both at 0.9 speed. Eleven very short words use an earlier voice: Paradee from PyThaiTTS (Thai) and Supertonic 3 by Supertone (Korean).
