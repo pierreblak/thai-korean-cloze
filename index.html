@@ -23,14 +23,16 @@ input,select{width:100%;border:1px solid var(--line);background:var(--bg);paddin
 header{background:var(--f2);color:var(--on)}header .w{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-block:8px}
 header h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .seg{display:flex;gap:4px}.seg button{border:0;background:none;color:var(--on);padding:6px 12px;font-weight:500}
-.seg button[aria-pressed=true]{background:#fff;color:var(--on)}nav.seg button[aria-pressed=true]{background:none;color:var(--on);border-radius:0;box-shadow:inset 0 -3px var(--y)}
+.seg small{font-size:14px;font-weight:400}.seg button.met small{font-weight:600;color:#1b6b37}.seg button[aria-pressed=true]{background:#fff;color:var(--on)}nav.seg button[aria-pressed=true]{background:none;color:var(--on);border-radius:0;box-shadow:inset 0 -3px var(--y)}
 #stats{margin-left:auto;font-size:15px;display:flex;gap:16px;align-items:center}#stats b{font-weight:600}
 @media(max-width:600px){header .w{column-gap:8px}#stats{order:1;gap:10px;font-size:14px}nav.seg{order:2;width:100%}.seg button{padding-inline:9px}}
 </style>
+<style>#gate{position:fixed;inset:0;z-index:9;background:#c9ecd0;color:#12331d;display:grid;place-items:center;padding:20px}#gate form{width:min(340px,100%);display:grid;gap:12px;margin:0}#gate h2{font-size:32px}#gate input{background:#fff;color:#12331d;border-color:#7fb58d}#gate button{background:#1b6b37;color:#fff}#gate p{min-height:1.5em}</style>
+<div id="gate" hidden><form id="gf0"><h2>Thai and Korean cloze</h2><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="b">Open</button><p id="ge" role="status"></p></form></div>
 <header><div class="w"><h1>Thai and Korean cloze</h1>
-<div class="seg" id="langs"><button data-l="th" lang="th">ไทย</button><button data-l="ko" lang="ko">한국어</button></div>
+<div class="seg" id="langs"><button data-l="th"><span lang="th">ไทย</span> <small id="n-th"></small></button><button data-l="ko"><span lang="ko">한국어</span> <small id="n-ko"></small></button></div>
 <nav class="seg" id="tabs"><button data-v="play">Practice</button><button data-v="words">Words</button><button data-v="prog">Progress</button><button data-v="add">Add</button></nav>
-<div id="stats"><span><b id="streak">0</b> day streak</span><span><b id="today">0</b> of <span id="goalv">40</span> today</span></div></div></header>
+<div id="stats"><span><b id="streak">0</b> day streak</span></div></div></header>
 
 <style>
 #stage{background:var(--f);color:var(--on)}#stage .w{min-height:min(47vh,400px);display:flex;flex-direction:column;padding-block:0 22px}
@@ -62,7 +64,7 @@ header h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:h
 <label>Mode<select id="mode"><option value="read">Read and choose</option><option value="listen">Listen and choose</option></select></label>
 <label>Topic<select id="topic"></select></label>
 <label>Round length<select id="len"><option>10</option><option>20</option><option>40</option></select></label>
-<label>Daily goal<select id="goal"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>80</option></select></label>
+<label>Daily goal, each language<select id="goal"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>80</option></select></label>
 <label>Romanization<select id="romz"><option value="1">Show after answering</option><option value="2">Always show</option><option value="0">Hide</option></select></label>
 </div></div></section>
 
@@ -72,7 +74,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 
 <style>#prog{padding-block:28px 48px}#prog h2{margin-top:36px}#prog #ph{margin-top:0}#days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:170px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}#days i{display:block;background:var(--link);border-radius:3px 3px 0 0}#days .lo{background:var(--f2)}#dax{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:4px}
 #lang2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px;margin-top:14px}#lang2 h3{margin:0 0 6px;font-size:19px;font-weight:600}.lr{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;min-height:28px}.lr div{height:12px;border-radius:4px;background:var(--line);overflow:hidden}.lr i{display:block;height:100%;background:var(--link)}.lr b{text-align:right;font-weight:600}#lang2 p{color:var(--mut);margin-top:6px}</style>
-<section id="prog" class="w" hidden><h2 id="ph">Sentences per day</h2><div id="days" role="img"></div><div id="dax"><span id="d0"></span><span>Today</span></div>
+<section id="prog" class="w" hidden><h2 id="ph">Sentences per day</h2><div id="days" role="img"></div><div id="dax"><span id="d0"></span><span>Today</span></div><p id="gn" style="color:var(--mut);font-size:15px;margin-top:6px"></p>
 <h2>Word mastery</h2><div id="lang2"></div>
 <div id="mvw" hidden><style>#mvw p,#mvw ol{color:var(--mut);max-width:65ch;margin:6px 0 0}#mvw ol{padding-left:20px}#mvw a{color:var(--link)}#syf,#syo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:14px}#syf label{flex:1 1 240px;font-size:14px;color:var(--mut)}#syf input{color:var(--ink);font-size:16px;margin-top:4px}#qr{background:#fff;padding:14px;width:240px;border-radius:8px;margin-top:14px}#qr svg{display:block;width:100%;height:auto}#syo .g{color:var(--ink)}</style>
 <h2>Sync your devices</h2><div id="syoff"><p>Link each device once and your progress stays the same everywhere. It is stored in a secret gist in your own GitHub account.</p>
@@ -96,15 +98,18 @@ const $=i=>document.getElementById(i),R=document.documentElement,esc=s=>String(s
 const NAME={th:'Thai',ko:'Korean'},GAP=[0,1,7,30,120],MY='My sentences',SPK=$('say').querySelector('svg').outerHTML;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // ---- saved state: progress per card, points per day, own sentences, settings
-let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
+let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',gv:1,romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
 // answers are counted per device, so two devices used on one day add up
 let DEV='';try{DEV=localStorage.getItem('cloze-dev')||'';if(!DEV)localStorage.setItem('cloze-dev',DEV=Math.random().toString(36).slice(2,8))}catch{DEV='tmp'}
 const tot=d=>(S.days[d]||0)+Object.values(S.dv).reduce((a,v)=>a+(v[d]||0),0);
+// per-language counts sit beside the daily total under keys like 2026-12-25:th
+const totL=(d,l)=>tot(d+':'+l);
+const todayL=l=>{const m=new Date().setHours(0,0,0,0);return Math.max(totL(day(),l),Object.entries(S.p).filter(([k,p])=>k.startsWith(l+'-')&&p.t>=m).length)};
 const merge=(o={},boot)=>{for(const x in o.dv||{}){const v=S.dv[x]??={};for(const k in o.dv[x])v[k]=Math.max(v[k]||0,o.dv[x][k])}
  for(const k in o.p||{})if(!S.p[k]||o.p[k].t>S.p[k].t)S.p[k]=o.p[k];
  for(const k in o.days||{})S.days[k]=Math.max(S.days[k]||0,o.days[k]);
  for(const k in o.own||{})if(!S.own[k]||(o.own[k].t0||0)>(S.own[k].t0||0))S.own[k]=o.own[k];
- if(o.set&&(boot||o.set.t>S.set.t))S.set={...S.set,...o.set,l:boot?o.set.l||'th':S.set.l}};
+ if(o.set&&(boot||o.set.t>S.set.t))S.set={...S.set,...o.set,...(o.set.gv?{}:{goal:'40',gv:1}),l:boot?o.set.l||'th':S.set.l}};
 try{merge(JSON.parse(localStorage.getItem('cloze1')||'{}'),1)}catch{}
 let db=null,base='',ready=false,dirty=new Set(),timer=0,busy=false;
 const save=(...what)=>{try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}what.forEach(w=>dirty.add(w));clearTimeout(timer);timer=setTimeout(flush,1200);later()};
@@ -172,7 +177,7 @@ function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\
 function answer(i){if(!cur||cur.a!=null||i>=cur.o.length)return;const {c,o}=cur,ok=o[i]==c.w,s=ses;cur.a=i;cur.first=!s.again.has(c.id);
  const p={k:0,n:0,r:0,...S.p[c.id]};
  if(cur.first){p.n++;if(ok){p.r++;const early=s.extra&&p.d>day();if(!early)p.k=Math.min(4,p.k+1);s.right++;s.pts+=p.k*10;p.d=early?p.d:day(GAP[p.k])}else{p.k=0;p.d=day(1);s.miss.push(c)}p.t=Date.now();S.p[c.id]=p;
-  const v=S.dv[DEV]??={};v[day()]=(v[day()]||0)+1;save('p-'+c.l,'days')}
+  const v=S.dv[DEV]??={};for(const k of[day(),day()+':'+c.l])v[k]=(v[k]||0)+1;save('p-'+c.l,'days')}
  if(ok)s.done++;else{s.again.add(c.id);s.q.push(c)}
  draw();stats();play(c)}
 function next(){if(!cur||cur.a==null)return;ses.i++;show()}
@@ -184,9 +189,9 @@ const row=c=>`<div class="row"><button data-p="${esc(c.id)}" aria-label="Play se
 function words(){const q=$('find').value.trim().toLowerCase(),f=$('wf').value,all=cards(),p=c=>S.p[c.id];
  const r=all.filter(c=>(!q||[c.w,c.g,c.s.replace(/[{}]/g,''),c.en,c.wr].join(' ').toLowerCase().includes(q))&&(!f||f=='due'&&due(c)||f=='new'&&!p(c)||f=='miss'&&p(c)&&p(c).n-p(c).r>1||f=='done'&&lev(c)==4));
  $('wh').textContent=`${all.filter(p).length} of ${all.length} ${NAME[L()]} words started`;$('list').innerHTML=r.slice(0,lim).map(row).join('')+(r.length>lim?`<button class="g" id="mr" style="margin-top:16px">Show ${Math.min(100,r.length-lim)} more</button>`:'')||'<p style="padding-block:20px">Nothing matches yet.</p>'}
-async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(tot),mx=Math.max(g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
+async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(tot),met=ds.map((d,i)=>totL(d,'th')+totL(d,'ko')?totL(d,'th')>=g&&totL(d,'ko')>=g:v[i]>=2*g),mx=Math.max(2*g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
  $('ph').textContent=n?`${sum} sentences over ${n} study ${n==1?'day':'days'}, last 30 days`:'No study days yet';$('days').setAttribute('aria-label',$('ph').textContent);
- $('days').innerHTML=v.map((x,i)=>`<i class="${x>=g?'':'lo'}" style="height:${x?Math.max(3,x/mx*100):0}%" title="${ds[i]}: ${x}"></i>`).join('');$('d0').textContent=new Date(ds[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ $('days').innerHTML=v.map((x,i)=>`<i class="${met[i]?'':'lo'}" style="height:${x?Math.max(3,x/mx*100):0}%" title="${ds[i]}: ${x}"></i>`).join('');$('gn').textContent=`Darker bars are days you reached ${g} in both languages.`;$('d0').textContent=new Date(ds[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
  try{await Promise.all(['th','ko'].map(load))}catch{return}
  $('lang2').innerHTML=['th','ko'].map(l=>{const all=[...deck[l],...Object.values(S.own).filter(c=>c.l==l&&!c.del)],st=all.filter(c=>S.p[c.id]),k=[0,0,0,0,0,0];all.forEach(c=>k[S.p[c.id]?S.p[c.id].k+1:0]++);
   const due=o=>st.filter(c=>S.p[c.id].d<=day(o)).length;
@@ -209,7 +214,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const l=L(),t=$('gt').value.trim()
   $('gm').textContent=`Added ${n} sentences. Pick the topic "${MY}" in Practice to start with them.`;$('gt').value='';mine();topics()
  }catch(x){$('gm').textContent=x?.code=='rate_limited'?'Claude is at its usage limit right now. Try again later.':x?.code=='not_granted'?'Claude needs your permission on this page to write sentences.':'That did not work. Try again.'}$('gb').disabled=false};
 // ---- controls
-function stats(){const g=+S.set.goal,t=tot(day());$('today').textContent=t;$('goalv').textContent=g;let n=t?1:0,o=-1;while(tot(day(o))){n++;o--}$('streak').textContent=n}
+function stats(){const g=+S.set.goal,t=tot(day());for(const l of['th','ko']){const c=todayL(l),e=$('n-'+l);e.textContent=c+'/'+g;e.parentNode.classList.toggle('met',c>=g);e.parentNode.setAttribute('aria-label',`${NAME[l]}, ${c} of ${g} today`)}let n=t?1:0,o=-1;while(tot(day(o))){n++;o--}$('streak').textContent=n}
 function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(!t.includes(S.set[k]))S.set[k]='';$('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
 function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
 const setv=(k,v)=>{S.set[k]=v;S.set.t=Date.now();save('set')};
@@ -224,7 +229,7 @@ async function setLang(l,keep){const my=++tok;S.set.l=l;controls();cur=null;play
  if(view=='words')words();if(view=='add')mine();if(view=='prog')prog()}
 function tab(v){view=v;for(const x of['play','words','prog','add'])$(x).hidden=x!=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v==v);if(v=='prog')prog();if(v=='words'){lim=100;words()}if(v=='add'){undo=null;mine()}if(v!='play')player.pause()}
 $('tabs').onclick=e=>e.target.dataset.v&&tab(e.target.dataset.v);
-$('langs').onclick=e=>{const l=e.target.dataset.l;if(l&&l!=L()){setv('l',l);setLang(l)}};
+$('langs').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l&&l!=L()){setv('l',l);setLang(l)}};
 $('find').oninput=$('wf').onchange=()=>{lim=100;words()};
 $('say').onclick=()=>cur&&play(cur.c);$('slow').onclick=()=>cur&&play(cur.c,0,.7);$('sayw').onclick=()=>cur&&play(cur.c,1);
 document.addEventListener('keydown',e=>{if(view!='play'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
@@ -268,7 +273,14 @@ const lk=/^#sync=([\w-]+)$/.exec(location.hash);if(lk&&!window.claude?.use)histo
 const F=['as','aw','ag','ae','ad','gt','find'];const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({v:view,f:F.map(i=>$(i).value),k:ses&&ses.i+(cur?.a!=null?1:0)<ses.q.length?{ids:ses.q.map(c=>c.id),s:{i:ses.i+(cur?.a!=null?1:0),total:ses.total,done:ses.done,right:ses.right,pts:ses.pts,extra:ses.extra},again:[...ses.again],miss:ses.miss.map(c=>c.id)}:null}));
 const boot=(d={})=>{d=d||{};d.f?.forEach((v,i)=>{if(v)$(F[i]).value=v});tab(d.v||'play');setLang(L(),d.k)};
-if(hot?.ready)hot.ready(boot);else boot(hot?.data);
-if(lk&&!window.claude?.use&&!Y){tab('prog');$('syt').value=lk[1];sym('Press Connect to link this device.');$('mvw').scrollIntoView()}else sync();
+const open=()=>{if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+if(lk&&!window.claude?.use&&!Y){tab('prog');$('syt').value=lk[1];sym('Press Connect to link this device.');$('mvw').scrollIntoView()}else sync();};
+// ---- password screen: only a salted hash is stored here. Skipped inside Claude, where the page is already private.
+const LOCK={salt:'4006ec6b60fe9453476039e4b95631bb',hash:'8e18442e8e372dcd4843040c5c30700360696087a1179054e1606e747dc1ffcd'};
+const hash=async t=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(t),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:300000,salt:Uint8Array.from(LOCK.salt.match(/../g),x=>parseInt(x,16))},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let passed=!!window.claude?.use;try{passed||=localStorage.getItem('cloze-pass')==LOCK.hash}catch{}
+if(passed)open();else{$('gate').hidden=false;document.querySelector('main').inert=document.querySelector('header').inert=true;$('gp').focus();
+ $('gf0').onsubmit=async e=>{e.preventDefault();$('ge').textContent='Checking';const ok=await hash($('gp').value.trim().toLowerCase())==LOCK.hash;$('gp').value='';if(!ok)return $('ge').textContent='That password is not right.';
+  try{localStorage.setItem('cloze-pass',LOCK.hash)}catch{}$('gate').hidden=true;document.querySelector('main').inert=document.querySelector('header').inert=false;open()}}
 }
 </script></body></html>

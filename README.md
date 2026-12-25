@@ -14,6 +14,8 @@ Live site: https://pierreblak.github.io/thai-korean-cloze/
 
 Study progress is stored in each visitor's browser and never sent to this repository. If a visitor turns on syncing, it is also kept in a secret gist in their own GitHub account.
 
+The password screen is a light lock for casual visitors. It stores only a salted hash (`LOCK` in `index.html`), and the files in this repository are still public.
+
 ## Adding sentences without losing progress
 
 Progress is tied to each sentence's `id`. Always add new sentences at the end, and never change or reuse an existing `id`. New recordings go in a new pack with a new file name, set in the sentence's `f` field. The two numbers after each clip in `a` are its start and length in bytes.
