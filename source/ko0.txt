@@ -1,0 +1,144 @@
+# First words
+저는 {학생}이에요|I am a student.|student|n
+이것은 {물}이에요|This is water.|water|n
+제 {이름}은 민수예요|My name is Minsu.|name|n
+저는 {태국} 사람이에요|I am Thai.|Thailand|n
+{집}에 가요|I'm going home.|home, house|n
+{친구}를 만나요|I'm meeting a friend.|friend|n
+{책}이 있어요|I have a book.|book|n
+{시간}이 없어요|I don't have time.|time|n
+우리 {어머니}는 선생님이에요|My mother is a teacher.|mother|n
+{고양이}가 귀여워요|The cat is cute.|cat|n
+{강아지}가 자요|The puppy is sleeping.|puppy|n
+{가방}이 무거워요|The bag is heavy.|bag|n
+{전화번호}가 뭐예요?|What is your phone number?|phone number|n
+{한국어}를 공부해요|I study Korean.|Korean language|n
+{화장실}이 어디예요?|Where is the bathroom?|bathroom|n
+{날씨}가 좋아요|The weather is nice.|weather|n
+{돈}이 없어요|I don't have money.|money|n
+이 {영화}는 재미있어요|This movie is fun.|movie|n
+{음악}을 들어요|I listen to music.|music|n
+{사진}을 찍어요|I'm taking a photo.|photo|n
+{가족}이 보고 싶어요|I miss my family.|family|n
+{문}을 닫아 주세요|Please close the door.|door|n
+{창문}을 열어 주세요|Please open the window.|window|n
+{옷}을 사요|I'm buying clothes.|clothes|n
+# Everyday verbs
+아침을 {먹어요}|I eat breakfast.|to eat (먹다)|v
+커피를 {마셔요}|I drink coffee.|to drink (마시다)|v
+텔레비전을 {봐요}|I watch television.|to watch, see (보다)|v
+회사에서 {일해요}|I work at a company.|to work (일하다)|v
+열한 시에 {자요}|I sleep at eleven.|to sleep (자다)|v
+일곱 시에 {일어나요}|I get up at seven.|to get up (일어나다)|v
+공원에서 {걸어요}|I walk in the park.|to walk (걷다)|v
+친구하고 {이야기해요}|I talk with a friend.|to talk (이야기하다)|v
+책을 {읽어요}|I read a book.|to read (읽다)|v
+편지를 {써요}|I write a letter.|to write (쓰다)|v
+시장에서 과일을 {사요}|I buy fruit at the market.|to buy (사다)|v
+한국 음식을 {좋아해요}|I like Korean food.|to like (좋아하다)|v
+버스를 {기다려요}|I'm waiting for the bus.|to wait (기다리다)|v
+저녁을 {만들어요}|I'm making dinner.|to make (만들다)|v
+손을 {씻어요}|I wash my hands.|to wash (씻다)|v
+영어를 {가르쳐요}|I teach English.|to teach (가르치다)|v
+서울에 {살아요}|I live in Seoul.|to live (살다)|v
+저는 그 사람을 {알아요}|I know that person.|to know (알다)|v
+저는 {몰라요}|I don't know.|to not know (모르다)|v
+주말에 {운동해요}|I exercise on weekends.|to exercise (운동하다)|v
+방을 {청소해요}|I'm cleaning my room.|to clean (청소하다)|v
+수업이 아홉 시에 {시작해요}|Class starts at nine.|to start (시작하다)|v
+일이 여섯 시에 {끝나요}|Work finishes at six.|to end, finish (끝나다)|v
+어제 친구를 {만났어요}|I met a friend yesterday.|met (만나다)|p
+어제 김밥을 {먹었어요}|I ate gimbap yesterday.|ate (먹다)|p
+지난주에 부산에 {갔어요}|I went to Busan last week.|went (가다)|p
+새 신발을 {샀어요}|I bought new shoes.|bought (사다)|p
+어제 늦게 {잤어요}|I went to bed late yesterday.|slept (자다)|p
+그 영화를 {봤어요}|I saw that movie.|saw, watched (보다)|p
+숙제를 다 {했어요}|I did all my homework.|did (하다)|p
+# Food and shopping
+이거 {얼마}예요?|How much is this?|how much|q|누구,언제,어디
+물 좀 {주세요}|Please give me some water.|please give (주다)|r|가세요,앉으세요,오세요
+김치가 {매워요}|The kimchi is spicy.|spicy (맵다)|j
+이 케이크는 아주 {달아요}|This cake is very sweet.|sweet (달다)|j
+이 식당은 정말 {맛있어요}|The food at this restaurant is really delicious.|delicious (맛있다)|j
+이 옷은 너무 {비싸요}|These clothes are too expensive.|expensive (비싸다)|j
+시장은 과일이 {싸요}|Fruit is cheap at the market.|cheap (싸다)|j
+커피가 {뜨거워요}|The coffee is hot.|hot to the touch (뜨겁다)|j
+국이 {짜요}|The soup is salty.|salty (짜다)|j
+이 신발은 {작아요}|These shoes are small.|small (작다)|j
+그 가방은 너무 {커요}|That bag is too big.|big (크다)|j
+지금 배가 {고파요}|I'm hungry now.|hungry (배고프다)|j
+{메뉴} 좀 보여 주세요|Please show me the menu.|menu|n
+{고기}를 안 먹어요|I don't eat meat.|meat|n
+{계란}이 세 개 있어요|There are three eggs.|egg|n
+{우유}를 마셔요|I drink milk.|milk|n
+{밥}을 먹었어요?|Have you eaten?|rice, meal|n
+{영수증} 주세요|The receipt, please.|receipt|n
+커피 {두} 잔 주세요|Two cups of coffee, please.|two (before counters)|m
+사과 {다섯} 개 주세요|Five apples, please.|five (native)|m
+맥주 {세} 병 주세요|Three bottles of beer, please.|three (before counters)|m
+표 {한} 장 주세요|One ticket, please.|one (before counters)|m
+의자가 {네} 개 있어요|There are four chairs.|four (before counters)|m
+고양이 {여섯} 마리가 있어요|There are six cats.|six (native)|m
+# Time and plans
+{오늘}은 월요일이에요|Today is Monday.|today|t
+{내일} 만나요|See you tomorrow.|tomorrow|t
+{어제} 비가 왔어요|It rained yesterday.|yesterday|t
+{지금} 어디예요?|Where are you now?|now|t
+{주말}에 뭐 해요?|What are you doing on the weekend?|weekend|t
+{아침}에 커피를 마셔요|I drink coffee in the morning.|morning|t
+{저녁}에 집에 있어요|I'm at home in the evening.|evening; dinner|t
+{다음 주}에 서울에 가요|I'm going to Seoul next week.|next week|t
+{작년}에 결혼했어요|I got married last year.|last year|t
+{여름}은 더워요|Summer is hot.|summer|t
+{겨울}은 추워요|Winter is cold.|winter|t
+{매일} 한국어를 공부해요|I study Korean every day.|every day|t
+지금 {몇} 시예요?|What time is it now?|how many, what (number)|q|누구,어디,왜
+생일이 {언제}예요?|When is your birthday?|when|q|어디,누구,얼마
+{누구}하고 가요?|Who are you going with?|who|q|언제,왜,얼마
+{왜} 한국어를 공부해요?|Why do you study Korean?|why|q|누가,얼마,몇
+{뭐} 먹고 싶어요?|What do you want to eat?|what|q|누구,언제,왜
+기분이 {어때요}?|How are you feeling?|how is it|q|누구예요,언제예요,어디예요
+저는 {자주} 운동해요|I exercise often.|often|a
+커피를 {가끔} 마셔요|I sometimes drink coffee.|sometimes|a
+{빨리} 오세요|Please come quickly.|quickly|a
+{천천히} 말해 주세요|Please speak slowly.|slowly|a
+한국 드라마를 {정말} 좋아해요|I really like Korean dramas.|really|a
+{같이} 가요|Let's go together.|together|a
+{다시} 말해 주세요|Please say it again.|again|a
+{조금} 피곤해요|I'm a little tired.|a little|a
+# Getting around
+{지하철}을 타요|I take the subway.|subway|n
+{역}이 어디에 있어요?|Where is the station?|station|n
+{병원}에 가야 돼요|I have to go to the hospital.|hospital|n
+{은행}은 우체국 옆에 있어요|The bank is next to the post office.|bank|n
+{공항}까지 얼마나 걸려요?|How long does it take to the airport?|airport|n
+{호텔}을 예약했어요|I booked a hotel.|hotel|n
+{여권}을 잃어버렸어요|I lost my passport.|passport|n
+{길}이 막혀요|The road is congested.|road, way|n
+편의점은 {왼쪽}에 있어요|The convenience store is on the left.|left side|l
+학교 {앞}에서 만나요|Let's meet in front of the school.|front|l
+고양이가 의자 {아래}에 있어요|The cat is under the chair.|below, under|l
+책이 책상 {위}에 있어요|The book is on the desk.|top, on|l
+가방 {안}에 뭐가 있어요?|What is inside the bag?|inside|l
+{오른쪽}으로 가세요|Go to the right.|right side|l
+호텔 {뒤}에 공원이 있어요|There is a park behind the hotel.|back, behind|l
+여기서 {멀어요}?|Is it far from here?|far (멀다)|j
+역은 {가까워요}|The station is close.|close, near (가깝다)|j
+여기에 {앉으세요}|Please sit here.|please sit (앉다)|r|드세요,가세요,주세요
+# Particles and patterns
+저{는} 커피를 마셔요|I drink coffee.|topic particle after a vowel|x|를,에,에서
+빵{을} 먹어요|I eat bread.|object particle after a consonant|x|이,에,에서
+학교{에} 가요|I go to school.|to (destination)|x|를,에서,하고
+도서관{에서} 공부해요|I study at the library.|at (where an action happens)|x|을,에,이
+비{가} 와요|It's raining.|subject particle after a vowel|x|를,에,에서
+저{도} 학생이에요|I'm a student too.|too, also|x|를,에,에서
+친구{하고} 영화를 봐요|I watch a movie with a friend.|with, and|x|를,에,부터
+월요일{부터} 금요일까지 일해요|I work from Monday to Friday.|from (time)|x|까지,를,하고
+택시{로} 가요|I'm going by taxi.|by (means)|x|를,가,하고
+이것은 친구{의} 가방이에요|This is my friend's bag.|possessive particle|x|를,에,가
+저는 고기를 {안} 먹어요|I don't eat meat.|not (choice)|x|못,잘,더
+매운 음식을 {못} 먹어요|I can't eat spicy food.|can't|x|안,잘,더
+한국에 가고 {싶어요}|I want to go to Korea.|to want to (with 고)|x|있어요,없어요,돼요
+지금 밥을 먹고 {있어요}|I'm eating right now.|to be doing (with 고)|x|싶어요,돼요,없어요
+한국어를 할 수 {있어요}|I can speak Korean.|can (with 수)|x|싶어요,없어요,돼요
+사진을 찍어도 {돼요}?|May I take a photo?|is it okay to (with 아/어도)|x|싶어요,있어요,없어요

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thai and Korean cloze</title>
+<meta name="claude:search" content="A fill-in-the-blank language trainer for intermediate Thai and beginner Korean. You see a sentence with one word missing, pick from four choices, and hear it spoken. It has a listening mode, spaced review, a daily goal and streak, a progress page with a 30-day chart, a searchable word list, and a way to add your own sentences. Pastel green for Thai, pastel blue for Korean. A cloze flashcard app, similar to Clozemaster.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9ecd0'/%3E%3Cpath d='M7 22h18' stroke='%231d7a3e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@500;600&family=IBM+Plex+Sans+Thai+Looped:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--f:#c9ecd0;--f2:#aedcb8;--on:#12331d;--y:#1d7a3e;--bg:light-dark(#fff,#0f1812);--ink:light-dark(#14271a,#e6f4e9);--mut:light-dark(#4c6353,#a6bfad);--line:light-dark(#d3e5d7,#2f4436);--link:light-dark(#1b6b37,#9fdcae);--ok:light-dark(#0b7a43,#58d596);--no:light-dark(#b3261e,#ff9b8f)}
+:root[data-l=ko]{--f:#cbe3f8;--f2:#afd1f0;--on:#0f2c4a;--y:#1c62a8;--bg:light-dark(#fff,#0a101c);--ink:light-dark(#0c1a33,#e9f0fd);--mut:light-dark(#4d5c78,#a4b3cf);--line:light-dark(#d2dcee,#2c3a56);--link:light-dark(#1a5a9c,#a5cdf3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans","IBM Plex Sans Thai Looped","IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1000px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:600}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+.b{border:0;background:var(--f2);color:var(--on);font-weight:600;padding:10px 20px}.b:disabled{opacity:.5;cursor:default}
+.g{border:1px solid var(--line);background:none;padding:8px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--f2);color:var(--on)}header .w{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-block:8px}
+header h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.seg{display:flex;gap:4px}.seg button{border:0;background:none;color:var(--on);padding:6px 12px;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:var(--on)}nav.seg button[aria-pressed=true]{background:none;color:var(--on);border-radius:0;box-shadow:inset 0 -3px var(--y)}
+#stats{margin-left:auto;font-size:15px;display:flex;gap:16px;align-items:center}#stats b{font-weight:600}
+@media(max-width:600px){header .w{column-gap:8px}#stats{order:1;gap:10px;font-size:14px}nav.seg{order:2;width:100%}.seg button{padding-inline:9px}}
+</style>
+<header><div class="w"><h1>Thai and Korean cloze</h1>
+<div class="seg" id="langs"><button data-l="th" lang="th">ไทย</button><button data-l="ko" lang="ko">한국어</button></div>
+<nav class="seg" id="tabs"><button data-v="play">Practice</button><button data-v="words">Words</button><button data-v="prog">Progress</button><button data-v="add">Add</button></nav>
+<div id="stats"><span><b id="streak">0</b> day streak</span><span><b id="today">0</b> of <span id="goalv">40</span> today</span></div></div></header>
+
+<style>
+#stage{background:var(--f);color:var(--on)}#stage .w{min-height:min(47vh,400px);display:flex;flex-direction:column;padding-block:0 22px}
+#bar{height:6px;background:var(--f2)}#bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+#meta{display:flex;justify-content:space-between;gap:12px;padding-top:14px;font-size:15px}
+#sent{margin-block:auto 0;padding-top:20px;font-size:clamp(28px,5.4vw,46px);line-height:1.5;font-weight:600;text-wrap:balance}
+#sent span{border-bottom:4px solid var(--y);padding-inline:.12em}#sent span.e{display:inline-block;width:2.6em;height:1.1em;vertical-align:-.15em}#sent span.f{color:var(--y)}
+#rom{font-size:16px;margin-top:4px}#en{font-size:19px;margin-block:8px auto;padding-bottom:18px}
+#aud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#aud button{border:0;background:var(--f2);color:var(--on);padding:8px 16px;font-weight:500;display:flex;gap:8px;align-items:center}#aud svg{width:18px;fill:currentColor}#note{font-size:14px}
+#ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:18px 0}
+#ch button{border:2px solid var(--line);background:var(--bg);min-height:68px;font-size:22px;font-weight:600;padding:8px 14px;text-align:left;display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+#ch small{font-size:14px;font-weight:400;color:var(--mut)}#ch button:not(:disabled):hover{border-color:var(--link)}#ch button:disabled{cursor:default;opacity:1}
+#ch .ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}#ch .no{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--bg))}
+#fb{min-height:100px;padding-block:14px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}#fb>div{flex:1 1 280px}#fb p{color:var(--mut)}#fb strong{font-size:20px;font-weight:600}
+#fb .b{min-width:130px;min-height:52px}
+@media(max-width:600px){#stage .w{min-height:290px;padding-bottom:14px}#ch{padding-top:12px}#ch button{min-height:58px}#fb{gap:10px;padding-block:10px}#fb>div{flex-basis:100%}#fb .b{width:100%}#opt{grid-template-columns:1fr 1fr}}
+#opt{border-top:1px solid var(--line);padding-block:18px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px}#opt label,form label{font-size:14px;color:var(--mut)}#opt select,form input{color:var(--ink);font-size:16px;margin-top:4px}
+#sum{padding-block:28px 36px}#sum>p{font-size:18px;margin-block:8px 18px}.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px}
+.row>button{border:0;background:none;color:var(--link);padding:0;min-width:44px}.row svg{width:22px;fill:currentColor;vertical-align:middle}.row b{font-size:19px;font-weight:600}.row p{color:var(--mut);font-size:15px}.row p.s{color:var(--ink);font-size:17px}
+</style>
+<main>
+<section id="play"><div id="stage"><div id="bar"><i></i></div><div class="w">
+<div id="meta"><span id="topicname"></span><span id="lvl"></span></div>
+<div id="sent" aria-live="polite">Loading sentences</div><div id="rom"></div><div id="en"></div>
+<div id="aud"><button id="say"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8v-2.500a3 3 0 0 0 0-3zM16 3a9.500 9.500 0 0 1 0 18v-2.200a7.500 7.500 0 0 0 0-13.600z"/></svg>Sentence</button><button id="slow">Slow</button><button id="sayw">Word</button><span id="note" role="status"></span></div>
+</div></div>
+<div class="w"><div id="q"><div id="ch"></div><div id="fb"></div></div><div id="sum" hidden></div>
+<div id="opt">
+<label>Mode<select id="mode"><option value="read">Read and choose</option><option value="listen">Listen and choose</option></select></label>
+<label>Topic<select id="topic"></select></label>
+<label>Round length<select id="len"><option>10</option><option>20</option><option>40</option></select></label>
+<label>Daily goal<select id="goal"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>80</option></select></label>
+<label>Romanization<select id="romz"><option value="1">Show after answering</option><option value="2">Always show</option><option value="0">Hide</option></select></label>
+</div></div></section>
+
+<style>#words,#add{padding-block:28px 48px}#mv{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;color:var(--mut)}#mv .g{color:var(--ink)}#flt{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-block:16px 8px}.lv{font-size:14px;text-align:right;color:var(--mut)}.lv i{display:block;width:64px;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.lv i::before{content:"";display:block;height:100%;width:var(--p);background:var(--link)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-block:14px 0;align-items:end}form .full{grid-column:1/-1}.msg{min-height:1.5em;margin-top:8px}#add section{margin-bottom:36px}#add section>p{max-width:65ch;color:var(--mut);margin-top:6px}</style>
+<section id="words" class="w" hidden><h2 id="wh">Words</h2><div id="flt"><input id="find" type="search" placeholder="Search word, meaning or sentence" aria-label="Search words"><select id="wf" aria-label="Filter words"><option value="">All words</option><option value="due">Due for review</option><option value="new">Not started</option><option value="miss">Missed often</option><option value="done">Mastered</option></select></div><div id="list"></div></section>
+
+<style>#prog{padding-block:28px 48px}#prog h2{margin-top:36px}#prog #ph{margin-top:0}#days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:170px;align-items:end;margin-top:14px;border-bottom:1px solid var(--line)}#days i{display:block;background:var(--link);border-radius:3px 3px 0 0}#days .lo{background:var(--f2)}#dax{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:4px}
+#lang2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px;margin-top:14px}#lang2 h3{margin:0 0 6px;font-size:19px;font-weight:600}.lr{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;min-height:28px}.lr div{height:12px;border-radius:4px;background:var(--line);overflow:hidden}.lr i{display:block;height:100%;background:var(--link)}.lr b{text-align:right;font-weight:600}#lang2 p{color:var(--mut);margin-top:6px}</style>
+<section id="prog" class="w" hidden><h2 id="ph">Sentences per day</h2><div id="days" role="img"></div><div id="dax"><span id="d0"></span><span>Today</span></div>
+<h2>Word mastery</h2><div id="lang2"></div>
+<div id="mvw" hidden><h2>Move or back up your progress</h2><p style="color:var(--mut);margin-top:6px;max-width:65ch">Progress is kept in this browser. Save a file now and then as a backup, or load it on another device to combine the two.</p><div id="mv"><button class="g" id="out">Save progress to a file</button><button class="g" id="inb">Load progress from a file</button><input type="file" id="inf" accept=".json,application/json" hidden aria-label="Progress file"><span id="mvm" role="status"></span></div></div></section>
+
+<section id="add" class="w" hidden>
+<section id="gen" hidden><h2>Get ten new sentences</h2><p>Claude writes them for your level on any subject. This uses your Claude plan's normal usage. They are read by your device's own voice.</p>
+<form id="gf"><label>Subject<input id="gt" required maxlength="80" placeholder="Hotels, small talk, the doctor"></label><button class="b" id="gb">Write sentences</button></form><p class="msg" id="gm" role="status"></p></section>
+<section><h2>Add your own sentence</h2><p>Good for things you hear in real life. Leave the wrong choices blank to have them picked from the deck.</p>
+<form id="af"><label class="full">Full sentence<input id="as" required maxlength="200"></label><label>Word to hide<input id="aw" required maxlength="60"></label><label>Meaning of that word<input id="ag" required maxlength="100"></label><label class="full">English translation<input id="ae" required maxlength="250"></label><label class="full">Three wrong choices, separated by commas (optional)<input id="ad" maxlength="150"></label><button class="b">Add sentence</button></form><p class="msg" id="am" role="status"></p></section>
+<h2>My sentences</h2><div id="mine"></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const NAME={th:'Thai',ko:'Korean'},GAP=[0,1,7,30,120],MY='My sentences',SPK=$('say').querySelector('svg').outerHTML;
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// ---- saved state: progress per card, points per day, own sentences, settings
+let S={p:{},days:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
+const merge=(o={})=>{for(const k in o.p||{})if(!S.p[k]||o.p[k].t>S.p[k].t)S.p[k]=o.p[k];
+ for(const k in o.days||{})S.days[k]=Math.max(S.days[k]||0,o.days[k]);
+ for(const k in o.own||{})if(!S.own[k]||(o.own[k].t0||0)>(S.own[k].t0||0))S.own[k]=o.own[k];
+ if(o.set&&o.set.t>S.set.t)S.set={...S.set,...o.set}};
+try{merge(JSON.parse(localStorage.getItem('cloze1')||'{}'))}catch{}
+let db=null,base='',ready=false,dirty=new Set(),timer=0,busy=false;
+const save=(...what)=>{try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}what.forEach(w=>dirty.add(w));clearTimeout(timer);timer=setTimeout(flush,1200)};
+const pack=w=>w.startsWith('own-')?{own:S.own[w.slice(4)]}:w=='days'?{days:S.days}:w=='set'?{set:S.set}:{p:Object.fromEntries(Object.entries(S.p).filter(([k])=>k.startsWith(w.slice(2))))};
+async function flush(){if(!ready||busy||!dirty.size)return;busy=true;const w=[...dirty][0];dirty.delete(w);let ok=true;
+ try{await db.doc(base+'/'+w).set(JSON.parse(JSON.stringify(pack(w))))}catch{ok=false;dirty.add(w)}busy=false;clearTimeout(timer);if(dirty.size)timer=setTimeout(flush,ok?50:15000)}
+(async()=>{try{const use=window.claude?.use;if(!use)return;
+ use('sample').then(s=>{if(s){ask=s;$('gen').hidden=false}}).catch(()=>{});
+ const [d,u]=await Promise.all([use('db'),use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;base='data/users/'+id;
+ db.collection(base).onSnapshot(s=>{const had=JSON.stringify(S.set);s.docs.forEach(x=>{const v=x.data();merge(x.id.startsWith('own-')?{own:{[x.id.slice(4)]:v.own}}:v)});
+  if(!s.metadata?.fromCache&&!ready){ready=true;if(Object.keys(S.p).length)['p-th','p-ko','days'].forEach(w=>dirty.add(w));const seen=new Set(s.docs.map(x=>x.id));Object.keys(S.own).forEach(k=>seen.has('own-'+k)||dirty.add('own-'+k));if(S.set.t)dirty.add('set');flush()}
+  try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}
+  if(had!=JSON.stringify(S.set))controls();stats();if(view=='add')mine();if(view=='prog')prog()},()=>{})}catch{}})();
+// ---- decks and audio
+let ask=null,view='play',deck={},au={},cur=null,ses=null,tok=0;
+const L=()=>S.set.l,cards=()=>[...(deck[L()]||[]),...Object.values(S.own).filter(c=>c.l==L()&&!c.del)];
+const load=async l=>{if(!deck[l]){const r=await fetch(l+'.json');if(!r.ok)throw 0;deck[l]=(await r.json()).map(c=>({...c,l,id:l+'-'+c.id}))}};
+// recordings come in packs: pack 0 is th.mp3, pack 1 is th-1.mp3 and so on. Each loads when first needed.
+const packOf=c=>c.l+(c.f?'-'+c.f:'');
+const audio=k=>au[k]??=(async()=>{const r=await fetch(k+'.mp3');if(!r.ok)throw 0;return new Uint8Array(await r.arrayBuffer())})().catch(()=>{au[k]=null;return null});
+const player=new Audio();let url='',ps=0;
+const note=t=>$('note').textContent=t;
+async function play(c,word,rate=1){const my=++ps;player.pause();try{speechSynthesis.cancel()}catch{}note('');
+ const i=word?2:0;if(!c.a||c.a[i+1]==null)return device(word?c.w:c.s.replace(/[{}]/g,''),c.l,rate);
+ const wait=setTimeout(()=>my==ps&&note('Loading audio'),400);const b=await audio(packOf(c));clearTimeout(wait);if(my!=ps)return;note('');
+ if(!b)return note('Audio did not load. Reload the page to try again.');
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b.subarray(c.a[i],c.a[i]+c.a[i+1])],{type:'audio/mpeg'}));
+ player.src=url;player.defaultPlaybackRate=player.playbackRate=rate;player.preservesPitch=true;
+ player.play().catch(e=>{if(my==ps&&e.name!='AbortError')note('Tap Sentence to hear it')})}
+function device(t,l,rate){const ss=window.speechSynthesis;const vs=ss?ss.getVoices():[];const v=vs.find(v=>v.lang.toLowerCase().startsWith(l));
+ if(!ss||(vs.length&&!v))return note('This device has no '+NAME[l]+' voice for added sentences');
+ const u=new SpeechSynthesisUtterance(t);u.lang=l=='th'?'th-TH':'ko-KR';if(v)u.voice=v;u.rate=.9*rate;ss.speak(u)}
+try{speechSynthesis.getVoices()}catch{}
+// ---- choosing cards and choices
+const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const due=c=>S.p[c.id]&&S.p[c.id].d<=day(),lev=c=>S.p[c.id]?.k||0;
+const bat=w=>{const n=w.charCodeAt(w.length-1)-44032;return n>=0&&n<11172&&n%28>0};
+const SYN='แน่น เต็ม คับ รถติด|ตก ร่วง|ยาก ซับซ้อน|ใจดี ใจกว้าง|ถือ ยก|ร้อน อบอ้าว|เปิดตัว เปิดให้บริการ|ขึ้น ปีน|ง่วง เหนื่อย|เครียด กังวล|ซ่อม แก้ไข|จอง นัด|พอ เพียงพอ|말해요 이야기해요|차가워요 시원해요|재미없어요 심심해요|아침 오전|저녁 밤|방금 지금|집 방|전화해요 불러요|극장 영화관|밥 점심|높아요 커요|낮아요 작아요|넓어요 커요|좁아요 작아요|낮 오후'.split('|').map(x=>x.split(' '));
+const near=(a,b)=>SYN.some(g=>g.includes(a)&&g.includes(b));
+function choices(c){let d=(c.d||[]).filter(x=>x&&x!=c.w);if(d.length<3){let pool=(deck[c.l]||[]).filter(x=>x.w!=c.w&&!x.w.includes(c.w)&&!c.w.includes(x.w)&&!d.includes(x.w)&&!near(x.w,c.w)&&(c.c?x.c==c.c:x.c!='x'&&(c.l!='ko'||x.w.endsWith('요')==c.w.endsWith('요'))));
+  if(c.l=='ko'&&/[nl]/.test(c.c||'')){const p=pool.filter(x=>bat(x.w)==bat(c.w));if(p.length>5)pool=p}
+  d=[...new Set([...d,...shuf(pool.map(x=>x.w))])]}
+ return shuf([c.w,...d.slice(0,3)])}
+function start(){const t=S.set['topic_'+L()],n=+S.set.len;let all=cards().filter(c=>!t||c.t==t);if(S.set.mode=='listen')all=all.filter(c=>c.c!='x');
+ const rev=shuf(all.filter(due)),fresh=all.filter(c=>!S.p[c.id]);
+ // new words arrive roughly in deck order, mixed within the next 60; your own sentences come first
+ const f=[...shuf(fresh.filter(c=>c.own)),...shuf(fresh.filter(c=>!c.own).slice(0,60))];let q=[...rev.slice(0,Math.ceil(fresh.length?n*.7:n))];q=[...q,...f.slice(0,n-q.length)];
+ if(q.length<n)q=[...q,...rev.filter(c=>!q.includes(c)).slice(0,n-q.length)];
+ let extra=false;if(!q.length){extra=true;q=all.slice().sort((a,b)=>lev(a)-lev(b)||S.p[a.id].t-S.p[b.id].t).slice(0,n)}
+ new Set(q.filter(c=>c.a).map(packOf)).forEach(audio);
+ ses={q:shuf(q),i:0,total:q.length,done:0,right:0,pts:0,miss:[],again:new Set(),extra};show()}
+function show(){const s=ses;$('sum').hidden=true;$('q').hidden=false;$('stage').querySelector('.w').hidden=false;
+ if(!s.q.length){$('sent').textContent='No sentences here yet';$('en').textContent=$('rom').textContent=$('ch').innerHTML=$('fb').innerHTML='';$('aud').hidden=true;cur=null;return}
+ $('aud').hidden=false;if(s.i>=s.q.length)return finish();const c=s.q[s.i];cur={c,o:choices(c),a:null};draw();if(S.set.mode=='listen')play(c)}
+function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\{.*?\}/),z=S.set['romz_'+L()];
+ $('bar').firstChild.style.width=ses.done/ses.total*100+'%';$('topicname').textContent=c.t;$('lvl').textContent=ses.again.has(c.id)?'Try again':S.p[c.id]?lev(c)*25+'% mastered':'New';
+ $('sent').lang=c.l;$('sent').innerHTML=esc(x)+(a==null?'<span class="e" role="img" aria-label="blank"></span>':'<span class="f">'+esc(c.w)+'</span>')+esc(y);
+ const full=c.r||'';$('rom').textContent=a!=null&&z!='0'?full:z=='2'&&c.rb?c.rb:'';
+ $('en').textContent=listen&&a==null?'Listen, then pick the word you hear.':c.en;
+ $('say').disabled=$('slow').disabled=false;const pre=a==null&&!listen;$('say').hidden=$('slow').hidden=pre;$('sayw').hidden=a==null||c.a&&c.a.length<3;
+ $('ch').innerHTML=o.map((w,i)=>`<button data-i="${i}" lang="${c.l}" ${a!=null?'disabled':''} class="${a==null?'':w==c.w?'ok':i==a?'no':''}"><small>${i+1}</small>${esc(w)}</button>`).join('');
+ if(a==null)return $('fb').innerHTML='';
+ const ok=o[a]==c.w,p=S.p[c.id];$('fb').innerHTML=`<div><strong style="color:var(--${ok?'ok':'no'})">${ok?'Correct':'Not quite'}</strong> <strong lang="${c.l}">${esc(c.w)}</strong> ${c.wr&&z!='0'?esc(c.wr):''}<p>${esc(c.g)}. ${cur.first?ok?'Next review in '+GAP[p.k]+(GAP[p.k]==1?' day.':' days.'):'Comes back at the end of this round.':ok?'You will see it again tomorrow.':'Comes back once more.'}</p></div><button class="b" id="next">Next</button>`;
+ $('next').onclick=next;$('next').focus({preventScroll:true})}
+function answer(i){if(!cur||cur.a!=null||i>=cur.o.length)return;const {c,o}=cur,ok=o[i]==c.w,s=ses;cur.a=i;cur.first=!s.again.has(c.id);
+ const p={k:0,n:0,r:0,...S.p[c.id]};
+ if(cur.first){p.n++;if(ok){p.r++;const early=s.extra&&p.d>day();if(!early)p.k=Math.min(4,p.k+1);s.right++;s.pts+=p.k*10;p.d=early?p.d:day(GAP[p.k])}else{p.k=0;p.d=day(1);s.miss.push(c)}p.t=Date.now();S.p[c.id]=p;
+  S.days[day()]=(S.days[day()]||0)+1;save('p-'+c.l,'days')}
+ if(ok)s.done++;else{s.again.add(c.id);s.q.push(c)}
+ draw();stats();play(c)}
+function next(){if(!cur||cur.a==null)return;ses.i++;show()}
+function finish(){cur=null;$('bar').firstChild.style.width='100%';$('stage').querySelector('.w').hidden=true;$('q').hidden=true;$('sum').hidden=false;const s=ses,n=cards().filter(due).length;
+ $('sum').innerHTML=`<h2>${s.right} of ${s.total} right the first time</h2><p>${s.pts} points. ${n?n+' more due for review today.':'No reviews left today.'}</p><button class="b" id="more">Start next round</button>${s.miss.length?'<h2 style="margin-top:32px">Words to look at again</h2>'+s.miss.map(row).join(''):''}`;
+ $('more').onclick=start;$('more').focus({preventScroll:true})}
+// ---- word list
+const row=c=>`<div class="row"><button data-p="${esc(c.id)}" aria-label="Play sentence">${SPK}</button><div><b lang="${c.l}">${esc(c.w)}</b> ${esc(c.wr||'')} <p>${esc(c.g)}</p><p class="s" lang="${c.l}">${esc(c.s.replace(/[{}]/g,''))}</p><p>${esc(c.en)}</p></div>${c.own?`<button data-x="${esc(c.id)}">Remove</button>`:`<div class="lv">${S.p[c.id]?lev(c)*25+'%':'New'}<i style="--p:${lev(c)*25}%"></i></div>`}</div>`;
+function words(){const q=$('find').value.trim().toLowerCase(),f=$('wf').value,all=cards(),p=c=>S.p[c.id];
+ const r=all.filter(c=>(!q||[c.w,c.g,c.s.replace(/[{}]/g,''),c.en,c.wr].join(' ').toLowerCase().includes(q))&&(!f||f=='due'&&due(c)||f=='new'&&!p(c)||f=='miss'&&p(c)&&p(c).n-p(c).r>1||f=='done'&&lev(c)==4));
+ $('wh').textContent=`${all.filter(p).length} of ${all.length} ${NAME[L()]} words started`;$('list').innerHTML=r.slice(0,lim).map(row).join('')+(r.length>lim?`<button class="g" id="mr" style="margin-top:16px">Show ${Math.min(100,r.length-lim)} more</button>`:'')||'<p style="padding-block:20px">Nothing matches yet.</p>'}
+async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(d=>S.days[d]||0),mx=Math.max(g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
+ $('ph').textContent=n?`${sum} sentences over ${n} study ${n==1?'day':'days'}, last 30 days`:'No study days yet';$('days').setAttribute('aria-label',$('ph').textContent);
+ $('days').innerHTML=v.map((x,i)=>`<i class="${x>=g?'':'lo'}" style="height:${x?Math.max(3,x/mx*100):0}%" title="${ds[i]}: ${x}"></i>`).join('');$('d0').textContent=new Date(ds[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ try{await Promise.all(['th','ko'].map(load))}catch{return}
+ $('lang2').innerHTML=['th','ko'].map(l=>{const all=[...deck[l],...Object.values(S.own).filter(c=>c.l==l&&!c.del)],st=all.filter(c=>S.p[c.id]),k=[0,0,0,0,0,0];all.forEach(c=>k[S.p[c.id]?S.p[c.id].k+1:0]++);
+  const due=o=>st.filter(c=>S.p[c.id].d<=day(o)).length;
+  return `<div><h3>${NAME[l]}</h3>${['Not started','Learning','25%','50%','75%','Mastered'].map((t,i)=>`<div class="lr"><span>${t}</span><div><i style="width:${k[i]/all.length*100}%"></i></div><b>${k[i]}</b></div>`).join('')}<p>${due(0)} due now, ${due(1)} by tomorrow, ${due(7)} within a week.</p></div>`}).join('')}
+let undo=null,lim=100;
+function mine(){$('mine').innerHTML=(undo?'<div class="row" style="grid-template-columns:1fr auto"><span>Sentence removed</span><button id="undo">Undo</button></div>':'')+(cards().filter(c=>c.own).reverse().map(row).join('')||'<p style="color:var(--mut);margin-top:8px">Sentences you add in '+NAME[L()]+' are listed here.</p>')}
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='mr'){lim+=100;words()}
+ else if(b.dataset.p)play(cards().find(c=>c.id==b.dataset.p));
+ else if(b.dataset.x||b.id=='undo'){const k=b.dataset.x||undo,del=!!b.dataset.x;S.own[k]={...S.own[k],del,t0:Date.now()};undo=del?k:null;save('own-'+k);mine();topics()}
+ else if(b.dataset.i)answer(+b.dataset.i)});
+function addCard(o){const w=o.w.trim(),s=o.s.trim(),i=s.indexOf(w);if(!w||i<0)return false;const id=L()+'-u'+Date.now().toString(36)+(Math.random()*1e4|0);
+ S.own[id]={id,l:L(),own:true,t:MY,s:s.slice(0,i).replace(/[{}]/g,'')+'{'+w+'}'+s.slice(i+w.length).replace(/[{}]/g,''),w,en:o.en.trim(),g:o.g.trim(),d:[...new Set(o.d.map(x=>x.trim()).filter(x=>x&&x!=w))].slice(0,3),t0:Date.now()};save('own-'+id);return true}
+$('af').onsubmit=e=>{e.preventDefault();if(!addCard({s:$('as').value,w:$('aw').value,g:$('ag').value,en:$('ae').value,d:$('ad').value.split(/[,،、]/)}))return $('am').textContent='The hidden word has to appear in the sentence exactly as typed.';
+ $('af').reset();$('am').textContent='Added. It will come up in your next round.';mine();topics()};
+$('gf').onsubmit=async e=>{e.preventDefault();const l=L(),t=$('gt').value.trim();if(!ask||!t)return;$('gb').disabled=true;$('gm').textContent='Writing sentences';
+ try{const {text}=await ask(`Write 10 natural, correct ${NAME[l]} sentences for a ${l=='th'?'lower-intermediate to intermediate learner who reads Thai script. Everyday spoken Thai, male speaker (ผม, ครับ)':'beginner. Short sentences of 2 to 5 words in the polite 해요 style'}, on this subject: ${JSON.stringify(t)}. Each hides one useful word. Do not hide any of these words: ${cards().map(c=>c.w).slice(-250).join(', ')}. For each give three wrong choices of the same word type and form that are clearly wrong given the English translation. Reply with only a JSON array of objects: {"s":"full sentence","w":"hidden word exactly as in s","g":"short English meaning of w","en":"English translation","d":["wrong","wrong","wrong"]}`);
+  const a=JSON.parse(text.slice(text.indexOf('['),text.lastIndexOf(']')+1));if(l!=L())S.set.l=l,setLang(l);
+  const n=a.filter(x=>x&&['s','w','g','en'].every(k=>typeof x[k]=='string')&&Array.isArray(x.d)&&addCard({...x,d:x.d.map(String)})).length;if(!n)throw 0;
+  $('gm').textContent=`Added ${n} sentences. Pick the topic "${MY}" in Practice to start with them.`;$('gt').value='';mine();topics()
+ }catch(x){$('gm').textContent=x?.code=='rate_limited'?'Claude is at its usage limit right now. Try again later.':x?.code=='not_granted'?'Claude needs your permission on this page to write sentences.':'That did not work. Try again.'}$('gb').disabled=false};
+// ---- controls
+function stats(){const g=+S.set.goal,t=S.days[day()]||0;$('today').textContent=t;$('goalv').textContent=g;let n=t?1:0,o=-1;while(S.days[day(o)]){n++;o--}$('streak').textContent=n}
+function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(!t.includes(S.set[k]))S.set[k]='';$('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
+function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
+const setv=(k,v)=>{S.set[k]=v;S.set.t=Date.now();save('set')};
+$('goal').onchange=e=>{setv('goal',e.target.value);stats()};
+$('romz').onchange=e=>{setv('romz_'+L(),e.target.value);if(cur)draw()};
+for(const k of['mode','len'])$(k).onchange=e=>{setv(k,e.target.value);start()};$('topic').onchange=e=>{setv('topic_'+L(),e.target.value);start()};
+async function setLang(l,keep){const my=++tok;S.set.l=l;controls();cur=null;player.pause();
+ if(!deck[l]){$('sent').textContent='Loading sentences';$('en').textContent=$('rom').textContent=$('ch').innerHTML=$('fb').innerHTML=''}
+ try{await load(l)}catch{if(my==tok)$('sent').textContent='The sentences did not load. Reload the page.';return}
+ if(my!=tok)return;topics();const k=keep&&keep.ids?.map(i=>cards().find(c=>c.id==i));
+ if(k&&k.length&&k.every(Boolean)){ses={...keep.s,q:k,again:new Set(keep.again),miss:keep.miss.map(i=>cards().find(c=>c.id==i)).filter(Boolean)};show()}else start();
+ if(view=='words')words();if(view=='add')mine();if(view=='prog')prog()}
+function tab(v){view=v;for(const x of['play','words','prog','add'])$(x).hidden=x!=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v==v);if(v=='prog')prog();if(v=='words'){lim=100;words()}if(v=='add'){undo=null;mine()}if(v!='play')player.pause()}
+$('tabs').onclick=e=>e.target.dataset.v&&tab(e.target.dataset.v);
+$('langs').onclick=e=>{const l=e.target.dataset.l;if(l&&l!=L()){setv('l',l);setLang(l)}};
+$('find').oninput=$('wf').onchange=()=>{lim=100;words()};
+$('say').onclick=()=>cur&&play(cur.c);$('slow').onclick=()=>cur&&play(cur.c,0,.7);$('sayw').onclick=()=>cur&&play(cur.c,1);
+document.addEventListener('keydown',e=>{if(view!='play'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(/^[1-4]$/.test(k))answer(k-1);else if(k=='enter'&&cur?.a!=null&&e.target.tagName!='BUTTON'){e.preventDefault();next()}else if(cur&&(cur.a!=null||S.set.mode=='listen')){if(k=='r')play(cur.c);if(k=='s')play(cur.c,0,.7)}});
+// ---- move progress between devices (only when hosted outside Claude)
+if(!window.claude?.use)$('mvw').hidden=false;
+$('out').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cloze-progress-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('mvm').textContent='Saved. Open this page on your other device and load the file there.'};
+$('inb').onclick=()=>$('inf').click();
+$('inf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.p!='object'||typeof o.days!='object')throw 0;const l=L();merge(o);S.set.l=l;save();controls();prog();start();$('mvm').textContent='Progress loaded and combined with this device.'}catch{$('mvm').textContent='That is not a progress file from this app.'}};
+// ---- keep place across page updates
+const F=['as','aw','ag','ae','ad','gt','find'];const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({v:view,f:F.map(i=>$(i).value),k:ses&&ses.i+(cur?.a!=null?1:0)<ses.q.length?{ids:ses.q.map(c=>c.id),s:{i:ses.i+(cur?.a!=null?1:0),total:ses.total,done:ses.done,right:ses.right,pts:ses.pts,extra:ses.extra},again:[...ses.again],miss:ses.miss.map(c=>c.id)}:null}));
+const boot=(d={})=>{d=d||{};d.f?.forEach((v,i)=>{if(v)$(F[i]).value=v});tab(d.v||'play');setLang(L(),d.k)};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
