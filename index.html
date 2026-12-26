@@ -97,6 +97,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 <label>Round length<select id="len"><option>10</option><option>20</option><option>40</option></select></label>
 <label>Daily goal, each language<select id="goal"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>80</option></select></label>
 <label>Romanization<select id="romz"><option value="1">Show after answering</option><option value="2">Always show</option><option value="0">Hide</option></select></label>
+<label>Sound effects<select id="snd"><option value="1">On</option><option value="0">Off</option></select></label>
 </div></div></section>
 
 <section id="words" class="w" hidden><h2 id="wh">Words</h2><div id="flt"><input id="find" type="search" placeholder="Search word, meaning or sentence" aria-label="Search words"><select id="wf" aria-label="Filter words"><option value="">All words</option><option value="due">Due for review</option><option value="new">Not started</option><option value="miss">Missed often</option><option value="done">Mastered</option></select></div><div id="list"></div></section>
@@ -124,7 +125,7 @@ const $=i=>document.getElementById(i),R=document.documentElement,esc=s=>String(s
 const NAME={th:'Thai',ko:'Korean'},GAP=[0,1,7,30,120],MY='My sentences',SPK=$('say').querySelector('svg').outerHTML;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // ---- saved state: progress per card, points per day, own sentences, settings
-let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',gv:1,romz_th:'1',romz_ko:'2',topic_th:'',topic_ko:'',t:0}};
+let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',gv:1,romz_th:'1',romz_ko:'2',snd:'1',topic_th:'',topic_ko:'',t:0}};
 // answers are counted per device, so two devices used on one day add up
 let DEV='';try{DEV=localStorage.getItem('cloze-dev')||'';if(!DEV)localStorage.setItem('cloze-dev',DEV=Math.random().toString(36).slice(2,8))}catch{DEV='tmp'}
 const tot=d=>(S.days[d]||0)+Object.values(S.dv).reduce((a,v)=>a+(v[d]||0),0);
@@ -169,6 +170,11 @@ function device(t,l,rate){const ss=window.speechSynthesis;const vs=ss?ss.getVoic
  if(!ss||(vs.length&&!v))return note('This device has no '+NAME[l]+' voice for added sentences');
  const u=new SpeechSynthesisUtterance(t);u.lang=l=='th'?'th-TH':'ko-KR';if(v)u.voice=v;u.rate=.9*rate;ss.speak(u)}
 try{speechSynthesis.getVoices()}catch{}
+// sound effects are drawn from plain tones, so there are no files to load
+let ac = null;
+function tones(list, type = 'triangle') { if (S.set.snd == '0') return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const t0 = ac.currentTime + .02; for (const [f, at, len, vol = .14] of list) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + at + len); o.connect(g).connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + len + .02); } } catch {} }
+const N = n => 523.25 * 2 ** (n / 12), SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19];
+const sfx = { right: n => { const k = SCALE[Math.min(n, SCALE.length - 1)]; tones([[N(k), 0, .14], [N(k + 7), .08, .26]]); }, wrong: () => tones([[196, 0, .16, .1], [155.6, .11, .28, .1]], 'sine'), round: () => tones([[N(0), 0, .2], [N(4), .1, .2], [N(7), .2, .2], [N(12), .3, .5]]), big: () => tones([[N(0), 0, .18], [N(0), .14, .12], [N(5), .26, .22], [N(9), .4, .22], [N(12), .54, .8], [N(16), .54, .8, .08], [N(19), .66, .8, .06]]) };
 // ---- the cast: letters with faces, and the scenery
 const LETTER = {
   k: { c: '#ffc22e', p: 'M79.7 94Q79.7 82.9 79.1 72.7Q78.2 56.6 76.4 48.7Q74.6 40.7 71.4 38Q68.3 35.2 62.8 35.2Q57.7 35.2 52.6 36.8Q47.4 38.3 43.6 40.5Q39.8 42.7 38.5 44.9Q41.5 45.5 46 47.4Q50.5 49.2 52.5 50.8Q54.9 52.6 56.3 56.6Q57.6 60.7 57.6 65.9Q57.6 70.3 55.9 86.7L55.1 95Q54.8 98 51.9 100Q49 102 45 102Q40.9 102 38.1 99.9Q35.4 97.9 35.8 94.2Q38.5 70.4 38.5 63.7Q38.5 62.3 38.3 61.8Q38.1 61.3 37.3 60.9L32.6 58.8L28.3 56.8Q24.3 54.9 22.5 53Q20.8 51 20.8 47.8Q20.8 41.5 26.7 35.5Q32.6 29.5 42.5 25.7Q52.4 22 63.6 22Q78.5 22 85.8 28.8Q93 35.5 95.1 45.2Q97.2 54.9 98.4 71.9Q99.2 83 99.2 93.4Q99.2 97.5 96.5 99.7Q93.8 102 89.3 102Q84.9 102 82.3 99.9Q79.7 97.7 79.7 94Z', f: [67, 31], l: [30, 72], r: [92, 74], b: [46, 86] },
@@ -219,7 +225,7 @@ function start(){const t=S.set['topic_'+L()],n=+S.set.len;let all=cards().filter
  if(q.length<n)q=[...q,...rev.filter(c=>!q.includes(c)).slice(0,n-q.length)];
  let extra=false;if(!q.length){extra=true;q=all.slice().sort((a,b)=>lev(a)-lev(b)||S.p[a.id].t-S.p[b.id].t).slice(0,n)}
  new Set(q.filter(c=>c.a).map(packOf)).forEach(audio);
- ses={q:shuf(q),i:0,total:q.length,done:0,right:0,pts:0,miss:[],again:new Set(),extra};show()}
+ ses={q:shuf(q),i:0,total:q.length,done:0,right:0,pts:0,miss:[],again:new Set(),extra,run:0};show()}
 function show(){const s=ses;$('sum').hidden=true;$('q').hidden=false;$('stage').querySelector('.w').hidden=false;
  if(!s.q.length){$('sent').textContent='No sentences here yet';$('en').textContent=$('rom').textContent=$('ch').innerHTML=$('fb').innerHTML='';$('aud').hidden=true;$('tn').textContent=$('lvl').textContent='';faces(null,'idle');cur=null;return}
  $('aud').hidden=false;if(s.i>=s.q.length)return finish();const c=s.q[s.i];cur={c,o:choices(c),a:null};draw();if(S.set.mode=='listen')play(c)}
@@ -234,13 +240,13 @@ function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\
  const ok=o[a]==c.w,p=S.p[c.id];$('fb').innerHTML=`<div><strong style="color:var(--${ok?'ok':'no'})">${ok?'Correct':'Not quite'}</strong> <strong lang="${c.l}">${esc(c.w)}</strong> ${c.wr&&z!='0'?`<span class="ro">${esc(c.wr)}</span>`:''}<p>${esc(c.g)}. ${cur.first?ok?'Next review in '+GAP[p.k]+(GAP[p.k]==1?' day.':' days.'):'Comes back at the end of this round.':ok?'You will see it again tomorrow.':'Comes back once more.'}</p></div><button class="b" id="next">Next</button>`;
  $('next').onclick=next;$('next').focus({preventScroll:true})}
 function answer(i){if(!cur||cur.a!=null||i>=cur.o.length)return;const {c,o}=cur,ok=o[i]==c.w,s=ses;cur.a=i;cur.first=!s.again.has(c.id);
- const p={k:0,n:0,r:0,...S.p[c.id]};
+ const p={k:0,n:0,r:0,...S.p[c.id]},g=+S.set.goal,b4=todayL(c.l);
  if(cur.first){p.n++;if(ok){p.r++;const early=s.extra&&p.d>day();if(!early)p.k=Math.min(4,p.k+1);s.right++;s.pts+=p.k*10;p.d=early?p.d:day(GAP[p.k])}else{p.k=0;p.d=day(1);s.miss.push(c)}p.t=Date.now();S.p[c.id]=p;
-  const v=S.dv[DEV]??={};for(const k of[day(),day()+':'+c.l])v[k]=(v[k]||0)+1;save('p-'+c.l,'days')}
- if(ok)s.done++;else{s.again.add(c.id);s.q.push(c)}
- draw();stats();play(c)}
+  const v=S.dv[DEV]??={};for(const k of[day(),day()+':'+c.l])v[k]=(v[k]||0)+1;save('p-'+c.l,'days');if(b4<g&&todayL(c.l)>=g){s.hit=true;setTimeout(sfx.big,350)}}
+ if(ok){s.done++;sfx.right(s.run||0);s.run=(s.run||0)+1}else{s.run=0;sfx.wrong();s.again.add(c.id);s.q.push(c)}
+ draw();stats();S.set.snd=='0'?play(c):setTimeout(()=>cur?.c==c&&view=='play'&&play(c),380)}
 function next(){if(!cur||cur.a==null)return;ses.i++;show()}
-function finish(){sync();cur=null;$('bar').firstChild.style.width='100%';$('stage').querySelector('.w').hidden=true;$('q').hidden=true;$('sum').hidden=false;const s=ses,n=cards().filter(due).length;
+function finish(){sync();cur=null;$('bar').firstChild.style.width='100%';$('stage').querySelector('.w').hidden=true;$('q').hidden=true;$('sum').hidden=false;const s=ses,n=cards().filter(due).length;s.hit?setTimeout(sfx.big,200):sfx.round();
  $('sum').innerHTML=`${crowd(CAST[L()],s.right/s.total>=.5?'happy':'idle')}<h2>${s.right} of ${s.total} right the first time</h2><p>${s.pts} points. ${n?n+' more due for review today.':'No reviews left today.'}</p><button class="b" id="more">Start next round</button>${s.miss.length?'<h2 style="margin-top:32px">Words to look at again</h2>'+s.miss.map(row).join(''):''}`;
  $('more').onclick=start;$('more').focus({preventScroll:true})}
 // ---- word list
@@ -275,8 +281,9 @@ $('gf').onsubmit=async e=>{e.preventDefault();const l=L(),t=$('gt').value.trim()
 // ---- controls
 function stats(){const g=+S.set.goal,t=tot(day());for(const l of['th','ko']){const c=todayL(l),e=$('n-'+l);e.textContent=c+'/'+g;e.parentNode.classList.toggle('met',c>=g);e.parentNode.setAttribute('aria-label',`${NAME[l]}, ${c} of ${g} today`)}let n=t?1:0,o=-1;while(tot(day(o))){n++;o--}$('streak').textContent=n}
 function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(!t.includes(S.set[k]))S.set[k]='';$('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
-function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
+function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal','snd'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
 const setv=(k,v)=>{S.set[k]=v;S.set.t=Date.now();save('set')};
+$('snd').onchange=e=>{setv('snd',e.target.value);sfx.right(2)};
 $('goal').onchange=e=>{setv('goal',e.target.value);stats()};
 $('romz').onchange=e=>{setv('romz_'+L(),e.target.value);if(cur)draw()};
 for(const k of['mode','len'])$(k).onchange=e=>{setv(k,e.target.value);start()};$('topic').onchange=e=>{setv('topic_'+L(),e.target.value);start()};
