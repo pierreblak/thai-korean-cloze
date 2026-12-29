@@ -16,6 +16,10 @@ Study progress is stored in each visitor's browser and never sent to this reposi
 
 The password screen is a light lock for casual visitors. It stores only a salted hash (`LOCK` in `index.html`), and the files in this repository are still public.
 
+## Favorites
+
+Tap Favorite after an answer (or press F), or next to any word in Words. Favorites can be practiced from the Topic menu and filtered in Words. They are saved in `m`, next to the progress, and sync with it.
+
 ## Look
 
 The same cartoon style as Thai Vocab, with green skies for Thai and blue for Korean. The characters are drawn from the letters of the open-license Mali (Thai) and Jua (Korean) fonts.

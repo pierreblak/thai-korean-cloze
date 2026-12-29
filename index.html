@@ -66,6 +66,8 @@ header h1{font-size:29px;line-height:1.3}.seg{display:flex;gap:6px;flex-wrap:wra
 .seg button{border:0;background:none;padding:6px 11px;font-weight:700}#tabs button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}#tabs [aria-pressed=true]{background:var(--lime);color:var(--k)}
 #langs button{border:2.5px solid var(--o);padding:5px 13px;font-size:17px}#langs small{font-size:14px;font-weight:700}#langs button[aria-pressed=true]{background:var(--mango);color:var(--k);border-color:var(--k)}#langs .met small::before{content:"\2713 "}
 #rom{font:500 17px/1.5 system-ui,sans-serif;margin-top:2px}#stage .w{min-height:min(52vh,440px)}
+#tools{display:flex;flex-wrap:wrap;gap:8px;flex:1 0 100%!important}#tools button{border:2px solid var(--line);background:none;padding:6px 12px;font-size:15px}#tools button:hover{border-color:var(--o)}#tools [aria-pressed=true]{background:var(--mango);color:var(--k);border-color:var(--k)}
+.row [data-f][aria-pressed=true]{font-weight:700}.row .x{flex-direction:column;align-items:flex-end}@media(max-width:640px){.row .x{flex-direction:row;justify-content:space-between;align-items:center}}
 .cloud{position:absolute;width:112px;left:4vw;top:86px;overflow:visible}
 #fb p,.row p{color:var(--mut)}.row p.s{color:var(--ink)}#sum>p{color:inherit}
 #words,#prog,#add{padding-block:30px 52px}#prog h2,#add h2{margin-top:38px}#prog #ph,#add section:first-of-type h2,#add section:first-child h2{margin-top:0}
@@ -100,7 +102,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 <label>Sound effects<select id="snd"><option value="1">On</option><option value="0">Off</option></select></label>
 </div></div></section>
 
-<section id="words" class="w" hidden><h2 id="wh">Words</h2><div id="flt"><input id="find" type="search" placeholder="Search word, meaning or sentence" aria-label="Search words"><select id="wf" aria-label="Filter words"><option value="">All words</option><option value="due">Due for review</option><option value="new">Not started</option><option value="miss">Missed often</option><option value="done">Mastered</option></select></div><div id="list"></div></section>
+<section id="words" class="w" hidden><h2 id="wh">Words</h2><div id="flt"><input id="find" type="search" placeholder="Search word, meaning or sentence" aria-label="Search words"><select id="wf" aria-label="Filter words"><option value="">All words</option><option value="fav">Favorites</option><option value="due">Due for review</option><option value="new">Not started</option><option value="miss">Missed often</option><option value="done">Mastered</option></select></div><div id="list"></div></section>
 
 <section id="prog" class="w" hidden><h2 id="ph">Sentences per day</h2><div id="days" role="img"></div><div id="dax"><span id="d0"></span><span>Today</span></div><p id="gn" style="color:var(--mut);font-size:15px;margin-top:6px"></p>
 <h2>Word mastery</h2><div id="lang2"></div>
@@ -124,8 +126,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1
 const $=i=>document.getElementById(i),R=document.documentElement,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const NAME={th:'Thai',ko:'Korean'},GAP=[0,1,7,30,120],MY='My sentences',SPK=$('say').querySelector('svg').outerHTML;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-// ---- saved state: progress per card, points per day, own sentences, settings
-let S={p:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',gv:1,romz_th:'1',romz_ko:'2',snd:'1',topic_th:'',topic_ko:'',t:0}};
+// ---- saved state: progress per card, points per day, own sentences, favorites (m), settings
+let S={p:{},m:{},days:{},dv:{},own:{},set:{l:'th',mode:'read',len:'10',goal:'40',gv:1,romz_th:'1',romz_ko:'2',snd:'1',topic_th:'',topic_ko:'',t:0}};
 // answers are counted per device, so two devices used on one day add up
 let DEV='';try{DEV=localStorage.getItem('cloze-dev')||'';if(!DEV)localStorage.setItem('cloze-dev',DEV=Math.random().toString(36).slice(2,8))}catch{DEV='tmp'}
 const tot=d=>(S.days[d]||0)+Object.values(S.dv).reduce((a,v)=>a+(v[d]||0),0);
@@ -134,25 +136,28 @@ const totL=(d,l)=>tot(d+':'+l);
 const todayL=l=>{const m=new Date().setHours(0,0,0,0);return Math.max(totL(day(),l),Object.entries(S.p).filter(([k,p])=>k.startsWith(l+'-')&&p.t>=m).length)};
 const merge=(o={},boot)=>{for(const x in o.dv||{}){const v=S.dv[x]??={};for(const k in o.dv[x])v[k]=Math.max(v[k]||0,o.dv[x][k])}
  for(const k in o.p||{})if(!S.p[k]||o.p[k].t>S.p[k].t)S.p[k]=o.p[k];
+ for(const k in o.m||{})if(!S.m[k]||o.m[k].t>S.m[k].t)S.m[k]=o.m[k];
  for(const k in o.days||{})S.days[k]=Math.max(S.days[k]||0,o.days[k]);
  for(const k in o.own||{})if(!S.own[k]||(o.own[k].t0||0)>(S.own[k].t0||0))S.own[k]=o.own[k];
  if(o.set&&(boot||o.set.t>S.set.t))S.set={...S.set,...o.set,...(o.set.gv?{}:{goal:'40',gv:1}),l:boot?o.set.l||'th':S.set.l}};
 try{merge(JSON.parse(localStorage.getItem('cloze1')||'{}'),1)}catch{}
 let db=null,base='',ready=false,dirty=new Set(),timer=0,busy=false;
 const save=(...what)=>{try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}what.forEach(w=>dirty.add(w));clearTimeout(timer);timer=setTimeout(flush,1200);later()};
-const pack=w=>w.startsWith('own-')?{own:S.own[w.slice(4)]}:w=='days'?{days:S.days,dv:S.dv}:w=='set'?{set:S.set}:{p:Object.fromEntries(Object.entries(S.p).filter(([k])=>k.startsWith(w.slice(2))))};
+const pack=w=>w.startsWith('own-')?{own:S.own[w.slice(4)]}:w=='days'?{days:S.days,dv:S.dv}:w=='set'?{set:S.set}:w=='m'?{m:S.m}:{p:Object.fromEntries(Object.entries(S.p).filter(([k])=>k.startsWith(w.slice(2))))};
 async function flush(){if(!ready||busy||!dirty.size)return;busy=true;const w=[...dirty][0];dirty.delete(w);let ok=true;
  try{await db.doc(base+'/'+w).set(JSON.parse(JSON.stringify(pack(w))))}catch{ok=false;dirty.add(w)}busy=false;clearTimeout(timer);if(dirty.size)timer=setTimeout(flush,ok?50:15000)}
 (async()=>{try{const use=window.claude?.use;if(!use)return;
  use('sample').then(s=>{if(s){ask=s;$('gen').hidden=false}}).catch(()=>{});
  const [d,u]=await Promise.all([use('db'),use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;base='data/users/'+id;
  db.collection(base).onSnapshot(s=>{const had=JSON.stringify(S.set);s.docs.forEach(x=>{const v=x.data();merge(x.id.startsWith('own-')?{own:{[x.id.slice(4)]:v.own}}:v)});
-  if(!s.metadata?.fromCache&&!ready){ready=true;if(Object.keys(S.p).length)['p-th','p-ko','days'].forEach(w=>dirty.add(w));const seen=new Set(s.docs.map(x=>x.id));Object.keys(S.own).forEach(k=>seen.has('own-'+k)||dirty.add('own-'+k));if(S.set.t)dirty.add('set');flush()}
+  if(!s.metadata?.fromCache&&!ready){ready=true;if(Object.keys(S.p).length)['p-th','p-ko','days'].forEach(w=>dirty.add(w));const seen=new Set(s.docs.map(x=>x.id));Object.keys(S.own).forEach(k=>seen.has('own-'+k)||dirty.add('own-'+k));if(S.set.t)dirty.add('set');if(Object.keys(S.m).length)dirty.add('m');flush()}
   try{localStorage.setItem('cloze1',JSON.stringify(S))}catch{}
   if(had!=JSON.stringify(S.set))controls();stats();if(view=='add')mine();if(view=='prog')prog()},()=>{})}catch{}})();
 // ---- decks and audio
 let ask=null,view='play',deck={},au={},cur=null,ses=null,tok=0;
 const L=()=>S.set.l,cards=()=>[...(deck[L()]||[]),...Object.values(S.own).filter(c=>c.l==L()&&!c.del)];
+// favorites: saved words, kept with the time so the latest choice wins when devices sync
+const FAV='*fav',fav=c=>!!S.m[c.id]?.f,setFav=(c,b)=>{S.m[c.id]={f:fav(c)?0:1,t:Date.now()};save('m');if(b){b.setAttribute('aria-pressed',fav(c));if(b.closest('.row'))b.textContent=fav(c)?'Unfavorite':'Favorite'}topics();if(view=='words')wcount()};
 const load=async l=>{if(!deck[l]){const r=await fetch(l+'.json');if(!r.ok)throw 0;deck[l]=(await r.json()).map(c=>({...c,l,id:l+'-'+c.id}))}};
 // recordings come in packs such as th-g1.mp3, named by each sentence's f. Each loads when first needed.
 const packOf=c=>c.l+(c.f?'-'+c.f:'');
@@ -218,16 +223,19 @@ function choices(c){let d=(c.d||[]).filter(x=>x&&x!=c.w);if(d.length<3){let pool
   if(c.l=='ko'&&/[nl]/.test(c.c||'')){const p=pool.filter(x=>bat(x.w)==bat(c.w));if(p.length>5)pool=p}
   d=[...new Set([...d,...shuf(pool.map(x=>x.w))])]}
  return shuf([c.w,...d.slice(0,3)])}
-function start(){const t=S.set['topic_'+L()],n=+S.set.len;let all=cards().filter(c=>!t||c.t==t);if(S.set.mode=='listen')all=all.filter(c=>c.c!='x');
+function start(){const t=S.set['topic_'+L()],n=+S.set.len;let all=cards().filter(c=>!t||(t==FAV?fav(c):c.t==t));if(S.set.mode=='listen')all=all.filter(c=>c.c!='x');
  const rev=shuf(all.filter(due)),fresh=all.filter(c=>!S.p[c.id]);
  // new words arrive roughly in deck order, mixed within the next 60; your own sentences come first
  const f=[...shuf(fresh.filter(c=>c.own)),...shuf(fresh.filter(c=>!c.own).slice(0,60))];let q=[...rev.slice(0,Math.ceil(fresh.length?n*.7:n))];q=[...q,...f.slice(0,n-q.length)];
  if(q.length<n)q=[...q,...rev.filter(c=>!q.includes(c)).slice(0,n-q.length)];
- let extra=false;if(!q.length){extra=true;q=all.slice().sort((a,b)=>lev(a)-lev(b)||S.p[a.id].t-S.p[b.id].t).slice(0,n)}
+ let extra=t==FAV;
+ // favorites can be practiced at any time: fill the round with ones that are not due yet, weakest first
+ if(extra&&q.length<n)q=[...q,...all.filter(c=>!q.includes(c)).sort((a,b)=>lev(a)-lev(b)||S.p[a.id].t-S.p[b.id].t).slice(0,n-q.length)];
+ if(!q.length){extra=true;q=all.slice().sort((a,b)=>lev(a)-lev(b)||S.p[a.id].t-S.p[b.id].t).slice(0,n)}
  new Set(q.filter(c=>c.a).map(packOf)).forEach(audio);
  ses={q:shuf(q),i:0,total:q.length,done:0,right:0,pts:0,miss:[],again:new Set(),extra,run:0};show()}
 function show(){const s=ses;$('sum').hidden=true;$('q').hidden=false;$('stage').querySelector('.w').hidden=false;
- if(!s.q.length){$('sent').textContent='No sentences here yet';$('en').textContent=$('rom').textContent=$('ch').innerHTML=$('fb').innerHTML='';$('aud').hidden=true;$('tn').textContent=$('lvl').textContent='';faces(null,'idle');cur=null;return}
+ if(!s.q.length){$('sent').textContent=S.set['topic_'+L()]==FAV?'No favorites yet':'No sentences here yet';const tip=S.set['topic_'+L()]==FAV?'Tap Favorite after any answer, or next to a word in Words.':'';$('en').textContent=$('rom').textContent=$('ch').innerHTML=$('fb').innerHTML='';$('en').textContent=tip;$('aud').hidden=true;$('tn').textContent=$('lvl').textContent='';faces(null,'idle');cur=null;return}
  $('aud').hidden=false;if(s.i>=s.q.length)return finish();const c=s.q[s.i];cur={c,o:choices(c),a:null};draw();if(S.set.mode=='listen')play(c)}
 function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\{.*?\}/),z=S.set['romz_'+L()];
  $('bar').firstChild.style.width=ses.done/ses.total*100+'%';faces(c,a==null?listen?'talk':'idle':o[a]==c.w?'happy':'oops');$('tn').textContent=c.t;$('lvl').textContent=ses.again.has(c.id)?'Try again':S.p[c.id]?lev(c)*25+'% mastered':'New';
@@ -237,7 +245,7 @@ function draw(){const {c,o,a}=cur,listen=S.set.mode=='listen',[x,y]=c.s.split(/\
  $('say').disabled=$('slow').disabled=false;const pre=a==null&&!listen;$('say').hidden=$('slow').hidden=pre;$('sayw').hidden=a==null||c.a&&c.a.length<3;
  $('ch').innerHTML=o.map((w,i)=>`<button data-i="${i}" lang="${c.l}" ${a!=null?'disabled':''} class="${a==null?'':w==c.w?'ok':i==a?'no':''}"><small>${i+1}</small>${esc(w)}</button>`).join('');
  if(a==null)return $('fb').innerHTML='';
- const ok=o[a]==c.w,p=S.p[c.id];$('fb').innerHTML=`<div><strong style="color:var(--${ok?'ok':'no'})">${ok?'Correct':'Not quite'}</strong> <strong lang="${c.l}">${esc(c.w)}</strong> ${c.wr&&z!='0'?`<span class="ro">${esc(c.wr)}</span>`:''}<p>${esc(c.g)}. ${cur.first?ok?'Next review in '+GAP[p.k]+(GAP[p.k]==1?' day.':' days.'):'Comes back at the end of this round.':ok?'You will see it again tomorrow.':'Comes back once more.'}</p></div><button class="b" id="next">Next</button>`;
+ const ok=o[a]==c.w,p=S.p[c.id];$('fb').innerHTML=`<div><strong style="color:var(--${ok?'ok':'no'})">${ok?'Correct':'Not quite'}</strong> <strong lang="${c.l}">${esc(c.w)}</strong> ${c.wr&&z!='0'?`<span class="ro">${esc(c.wr)}</span>`:''}<p>${esc(c.g)}. ${cur.first?ok?'Next review in '+GAP[p.k]+(GAP[p.k]==1?' day.':' days.'):'Comes back at the end of this round.':ok?'You will see it again tomorrow.':'Comes back once more.'}</p></div><button class="b" id="next">Next</button><div id="tools"><button data-f="${esc(c.id)}" aria-pressed="${fav(c)}">Favorite</button></div>`;
  $('next').onclick=next;$('next').focus({preventScroll:true})}
 function answer(i){if(!cur||cur.a!=null||i>=cur.o.length)return;const {c,o}=cur,ok=o[i]==c.w,s=ses;cur.a=i;cur.first=!s.again.has(c.id);
  const p={k:0,n:0,r:0,...S.p[c.id]},g=+S.set.goal,b4=todayL(c.l);
@@ -250,10 +258,11 @@ function finish(){sync();cur=null;$('bar').firstChild.style.width='100%';$('stag
  $('sum').innerHTML=`${crowd(CAST[L()],s.right/s.total>=.5?'happy':'idle')}<h2>${s.right} of ${s.total} right the first time</h2><p>${s.pts} points. ${n?n+' more due for review today.':'No reviews left today.'}</p><button class="b" id="more">Start next round</button>${s.miss.length?'<h2 style="margin-top:32px">Words to look at again</h2>'+s.miss.map(row).join(''):''}`;
  $('more').onclick=start;$('more').focus({preventScroll:true})}
 // ---- word list
-const row=c=>`<div class="row"><button data-p="${esc(c.id)}" aria-label="Play sentence">${SPK}</button><div><b lang="${c.l}">${esc(c.w)}</b> <span class="ro">${esc(c.wr||'')}</span><p>${esc(c.g)}</p><p class="s" lang="${c.l}">${esc(c.s.replace(/[{}]/g,''))}</p><p>${esc(c.en)}</p></div>${c.own?`<button data-x="${esc(c.id)}">Remove</button>`:`<div class="lv">${S.p[c.id]?lev(c)*25+'%':'New'}<i style="--p:${lev(c)*25}%"></i></div>`}</div>`;
+const row=c=>`<div class="row"><button data-p="${esc(c.id)}" aria-label="Play sentence">${SPK}</button><div><b lang="${c.l}">${esc(c.w)}</b> <span class="ro">${esc(c.wr||'')}</span><p>${esc(c.g)}</p><p class="s" lang="${c.l}">${esc(c.s.replace(/[{}]/g,''))}</p><p>${esc(c.en)}</p></div><div class="x">${c.own?`<button data-x="${esc(c.id)}">Remove</button>`:`<div class="lv">${S.p[c.id]?lev(c)*25+'%':'New'}<i style="--p:${lev(c)*25}%"></i></div>`}<button data-f="${esc(c.id)}" aria-pressed="${fav(c)}">${fav(c)?'Unfavorite':'Favorite'}</button></div></div>`;
 function words(){const q=$('find').value.trim().toLowerCase(),f=$('wf').value,all=cards(),p=c=>S.p[c.id];
- const r=all.filter(c=>(!q||[c.w,c.g,c.s.replace(/[{}]/g,''),c.en,c.wr].join(' ').toLowerCase().includes(q))&&(!f||f=='due'&&due(c)||f=='new'&&!p(c)||f=='miss'&&p(c)&&p(c).n-p(c).r>1||f=='done'&&lev(c)==4));
- $('wh').textContent=`${all.filter(p).length} of ${all.length} ${NAME[L()]} words started`;$('list').innerHTML=r.slice(0,lim).map(row).join('')+(r.length>lim?`<button class="g" id="mr" style="margin-top:16px">Show ${Math.min(100,r.length-lim)} more</button>`:'')||'<p style="padding-block:20px">Nothing matches yet.</p>'}
+ const r=all.filter(c=>(!q||[c.w,c.g,c.s.replace(/[{}]/g,''),c.en,c.wr].join(' ').toLowerCase().includes(q))&&(!f||f=='due'&&due(c)||f=='new'&&!p(c)||f=='miss'&&p(c)&&p(c).n-p(c).r>1||f=='done'&&lev(c)==4||f=='fav'&&fav(c)));
+ wcount();$('list').innerHTML=r.slice(0,lim).map(row).join('')+(r.length>lim?`<button class="g" id="mr" style="margin-top:16px">Show ${Math.min(100,r.length-lim)} more</button>`:'')||`<p style="padding-block:20px">${f=='fav'&&!q?'No favorites yet. Tap Favorite after any answer, or next to any word here.':'Nothing matches yet.'}</p>`}
+function wcount(){const all=cards(),n=all.filter(fav).length;$('wh').textContent=`${all.filter(c=>S.p[c.id]).length} of ${all.length} ${NAME[L()]} words started${n?`, ${n} ${n==1?'favorite':'favorites'}`:''}`}
 async function prog(){const g=+S.set.goal,ds=[...Array(30)].map((_,i)=>day(i-29)),v=ds.map(tot),met=ds.map((d,i)=>totL(d,'th')+totL(d,'ko')?totL(d,'th')>=g&&totL(d,'ko')>=g:v[i]>=2*g),mx=Math.max(2*g,...v),n=v.filter(Boolean).length,sum=v.reduce((a,b)=>a+b,0);
  $('ph').textContent=n?`${sum} sentences over ${n} study ${n==1?'day':'days'}, last 30 days`:'No study days yet';$('days').setAttribute('aria-label',$('ph').textContent);
  $('days').innerHTML=v.map((x,i)=>`<i class="${met[i]?'':'lo'}" style="height:${x?Math.max(3,x/mx*100):0}%" title="${ds[i]}: ${x}"></i>`).join('');$('gn').textContent=`Red bars are days you reached ${g} in both languages.`;$('d0').textContent=new Date(ds[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -266,6 +275,7 @@ function mine(){$('mine').innerHTML=(undo?'<div class="row" style="grid-template
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='mr'){lim+=100;words()}
  else if(b.dataset.p)play(cards().find(c=>c.id==b.dataset.p));
+ else if(b.dataset.f)setFav(cards().find(c=>c.id==b.dataset.f),b);
  else if(b.dataset.x||b.id=='undo'){const k=b.dataset.x||undo,del=!!b.dataset.x;S.own[k]={...S.own[k],del,t0:Date.now()};undo=del?k:null;save('own-'+k);mine();topics()}
  else if(b.dataset.i)answer(+b.dataset.i)});
 function addCard(o){const w=o.w.trim(),s=o.s.trim(),i=s.indexOf(w);if(!w||i<0)return false;const id=L()+'-u'+Date.now().toString(36)+(Math.random()*1e4|0);
@@ -280,7 +290,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const l=L(),t=$('gt').value.trim()
  }catch(x){$('gm').textContent=x?.code=='rate_limited'?'Claude is at its usage limit right now. Try again later.':x?.code=='not_granted'?'Claude needs your permission on this page to write sentences.':'That did not work. Try again.'}$('gb').disabled=false};
 // ---- controls
 function stats(){const g=+S.set.goal,t=tot(day());for(const l of['th','ko']){const c=todayL(l),e=$('n-'+l);e.textContent=c+'/'+g;e.parentNode.classList.toggle('met',c>=g);e.parentNode.setAttribute('aria-label',`${NAME[l]}, ${c} of ${g} today`)}let n=t?1:0,o=-1;while(tot(day(o))){n++;o--}$('streak').textContent=n}
-function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(!t.includes(S.set[k]))S.set[k]='';$('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
+function topics(){const t=[...new Set(cards().map(c=>c.t))],k='topic_'+L();if(S.set[k]!=FAV&&!t.includes(S.set[k]))S.set[k]='';const n=cards().filter(fav).length;$('topic').innerHTML=`<option value="">All topics</option><option value="${FAV}">Favorites (${n})</option>`+t.map(x=>`<option>${esc(x)}</option>`).join('');$('topic').value=S.set[k]}
 function controls(){R.dataset.l=L();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l==L());for(const k of['mode','len','goal','snd'])$(k).value=S.set[k];$('romz').value=S.set['romz_'+L()];if(deck[L()])topics();stats()}
 const setv=(k,v)=>{S.set[k]=v;S.set.t=Date.now();save('set')};
 $('snd').onchange=e=>{setv('snd',e.target.value);sfx.right(2)};
@@ -299,7 +309,7 @@ $('langs').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l&&l!=L(
 $('find').oninput=$('wf').onchange=()=>{lim=100;words()};
 $('say').onclick=()=>cur&&play(cur.c);$('slow').onclick=()=>cur&&play(cur.c,0,.7);$('sayw').onclick=()=>cur&&play(cur.c,1);
 document.addEventListener('keydown',e=>{if(view!='play'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
- if(/^[1-4]$/.test(k))answer(k-1);else if(k=='enter'&&cur?.a!=null&&e.target.tagName!='BUTTON'){e.preventDefault();next()}else if(cur&&(cur.a!=null||S.set.mode=='listen')){if(k=='r')play(cur.c);if(k=='s')play(cur.c,0,.7)}});
+ if(/^[1-4]$/.test(k))answer(k-1);else if(k=='enter'&&cur?.a!=null&&e.target.tagName!='BUTTON'){e.preventDefault();next()}else if(cur&&(cur.a!=null||S.set.mode=='listen')){if(k=='r')play(cur.c);if(k=='s')play(cur.c,0,.7);if(k=='f'&&cur.a!=null)setFav(cur.c,$('tools').querySelector('[data-f]'))}});
 // ---- move progress between devices (only when hosted outside Claude)
 if(!window.claude?.use)$('mvw').hidden=false;
 $('out').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cloze-progress-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('mvm').textContent='Saved. Open this page on your other device and load the file there.'};
