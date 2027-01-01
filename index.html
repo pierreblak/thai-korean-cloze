@@ -176,8 +176,18 @@ function device(t,l,rate){const ss=window.speechSynthesis;const vs=ss?ss.getVoic
  const u=new SpeechSynthesisUtterance(t);u.lang=l=='th'?'th-TH':'ko-KR';if(v)u.voice=v;u.rate=.9*rate;ss.speak(u)}
 try{speechSynthesis.getVoices()}catch{}
 // sound effects are drawn from plain tones, so there are no files to load
-let ac = null;
-function tones(list, type = 'triangle') { if (S.set.snd == '0') return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const t0 = ac.currentTime + .02; for (const [f, at, len, vol = .14] of list) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + at + len); o.connect(g).connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + len + .02); } } catch {} }
+// Browsers put the sound engine to sleep after a quiet spell, a screen lock or a call, and the next short effect is lost.
+// So a sleeping or stuck engine is replaced on the next tap, and a hum too quiet to hear keeps it awake between answers.
+let ac = null, born = 0, seen = null, hum = null, rest = 0;
+function engine() {
+  const now = Date.now(), stuck = seen && now - seen.at > 1000 && ac?.currentTime == seen.t;
+  if (ac && now - born > 1000 && (ac.state != 'running' || stuck)) { ac.close().catch(() => {}); ac = null; }
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); born = now; hum = ac.createOscillator(); const g = ac.createGain(); hum.frequency.value = 30; g.gain.value = .0004; hum.connect(g).connect(ac.destination); hum.start(); }
+  if (ac.state != 'running') ac.resume().catch(() => {}); seen = { at: now, t: ac.currentTime };
+  clearTimeout(rest); rest = setTimeout(() => ac?.suspend().catch(() => {}), 18e4); return ac;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend().catch(() => {}); });
+function tones(list, type = 'triangle') { if (S.set.snd == '0') return; try { const ac = engine(), t0 = ac.currentTime + .03; for (const [f, at, len, vol = .14] of list) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + at + len); o.connect(g).connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + len + .02); } } catch {} }
 const N = n => 523.25 * 2 ** (n / 12), SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19];
 const sfx = { right: n => { const k = SCALE[Math.min(n, SCALE.length - 1)]; tones([[N(k), 0, .14], [N(k + 7), .08, .26]]); }, wrong: () => tones([[196, 0, .16, .1], [155.6, .11, .28, .1]], 'sine'), round: () => tones([[N(0), 0, .2], [N(4), .1, .2], [N(7), .2, .2], [N(12), .3, .5]]), big: () => tones([[N(0), 0, .18], [N(0), .14, .12], [N(5), .26, .22], [N(9), .4, .22], [N(12), .54, .8], [N(16), .54, .8, .08], [N(19), .66, .8, .06]]) };
 // ---- the cast: letters with faces, and the scenery
